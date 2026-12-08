@@ -9,6 +9,7 @@ A web-based character generator for the PIRATE BORG tabletop roleplaying game, c
 - **Dark Aesthetic**: Grimy pirate theme with blood red and gold accents
 - **Authentic Game Mechanics**: Uses 3d6 for ability scores (optional 4d6 drop lowest)
 - **Ten Pirate Classes**: Brute, Rapscallion, Buccaneer, Swashbuckler, Zealot, Sorcerer, plus The Antiquarian, Deep One and Unlocked Soul from *Down Among the Dead*, and the homebrew Time Traveler
+- **Class Filter**: tick Core, Down Among the Dead and/or Custom to choose which classes can be rolled
 - **Data in JSON**: every table lives in `data/*.json`, so classes and tables can be edited without touching code
 - **20 Arcane Rituals**: From "Call of the Sea" to "Weathercraft"
 - **Character Depth**: Backgrounds, distinctive flaws, physical trademarks, and more
@@ -182,12 +183,14 @@ All Time Traveler numbers and items are first drafts in `data/time_traveler.json
 - ⏳ **Time Traveler** (homebrew): d6 traveler type with its own clothing and cosmic gear tables
 - 🔱 **Deep One subclasses**: d2 Warrior (d8 cultural weapon) or Shaman (spellcasting focus + one pelagic sorcery spell). Only Shamans get a focus now.
 - The class line on the sheet shows the subclass, e.g. "Deep One (Shaman)"
+- 📚 **Class filter**: checkboxes for Core (6 classes), Down Among the Dead (3) and Custom (1); random classes come only from the ticked books. At least one stays ticked.
 
 #### Fixes
 - Test and variance pages now declare UTF-8, so their emoji display correctly when served
+- The d100 distribution test failed about 1 run in 20 with perfectly fair dice; its pass line is now 160 (about 1 in 10,000)
 
 #### Testing
-- 142 checks, all passing: every table against its die, every table a class refers to exists, Warrior/Shaman features, Time Traveler gear tables, and no time traveler gear on other classes
+- 145 checks, all passing (100 runs in a row): every table against its die, every table a class refers to exists, Warrior/Shaman features, Time Traveler gear tables, and no time traveler gear on other classes, and every combination of class filter books
 
 ### v0.8.0 - "Down Among the Dead"
 **Date**: December 7, 2026

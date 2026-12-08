@@ -273,7 +273,7 @@
             html += `<div class="class-section">`;
             const featureInfo = charClass.feature ? `, d${DICE_TABLES[charClass.feature.table].die} ${charClass.feature.label.toLowerCase()}` : '';
             const subclassInfo = charClass.subclass ? `, d${DICE_TABLES[charClass.subclass].die} subclass` : '';
-            html += `<h2>${charClass.name}${charClass.homebrew ? ' (homebrew)' : ''} (${charClass.hp} HP, ${charClass.devilsLuck} Devil's Luck${featureInfo}${subclassInfo})</h2>`;
+            html += `<h2>${charClass.name}${charClass.book !== 'Core' ? ' - ' + charClass.book : ''} (${charClass.hp} HP, ${charClass.devilsLuck} Devil's Luck${featureInfo}${subclassInfo})</h2>`;
             if (charClass.origin) {
                 html += `<p><span class="label">Class Modifiers:</span> from d8 Deep One origin roll</p>`;
             } else {
@@ -586,6 +586,44 @@
         }
         html += `</div></div>`;
 
+        // ==================== 3c. CLASS FILTER (BOOKS) ====================
+        html += `<div class="class-section">`;
+        html += `<h2>📚 Class Filter: Core / Down Among the Dead / Custom</h2>`;
+        html += `<div class="stats-box">`;
+        {
+            const BOOKS = ['Core', 'Down Among the Dead', 'Custom'];
+            const noBook = CLASSES.filter(c => !BOOKS.includes(c.book)).map(c => c.name);
+            check(noBook.length === 0, 'Every class belongs to Core, Down Among the Dead or Custom', `Classes with no known book: ${noBook.join(', ')}`);
+            BOOKS.forEach(b => {
+                html += `<p><span class="label">${b}:</span> ${classesFromBooks([b]).map(c => c.name).join(', ')}</p>`;
+            });
+
+            // Every combination of ticked books (all 7 non-empty ones)
+            html += `<table><tr><th>Books ticked</th><th>Classes rolled (600 characters)</th><th>Status</th></tr>`;
+            let comboFails = 0;
+            for (let mask = 1; mask < 8; mask++) {
+                const books = BOOKS.filter((b, i) => mask & (1 << i));
+                const allowed = new Set(classesFromBooks(books).map(c => c.name));
+                const seen = new Set();
+                let outside = 0;
+                for (let i = 0; i < 600; i++) {
+                    const c = rollCharacter({books});
+                    seen.add(c.charClass.name);
+                    if (!allowed.has(c.charClass.name)) outside++;
+                }
+                const ok = outside === 0 && seen.size === allowed.size;
+                if (!ok) comboFails++;
+                html += `<tr><td>${books.join(' + ')}</td><td>${[...seen].sort().join(', ')}</td><td>${ok ? '<span class="success">✓ OK</span>' : `<span class="warning">✗ ${outside} outside, ${seen.size}/${allowed.size} seen</span>`}</td></tr>`;
+            }
+            html += `</table>`;
+            check(comboFails === 0, 'Every combination of books rolls only (and all of) its own classes', `${comboFails} book combinations rolled the wrong classes`);
+
+            let emptyThrows = false;
+            try { rollCharacter({books: []}); } catch (e) { emptyThrows = true; }
+            check(emptyThrows, 'Rolling with no books ticked is refused', 'Rolling with no books ticked did not raise an error');
+        }
+        html += `</div></div>`;
+
         // ==================== 4. EXTREME HP CASES ====================
         html += `<div class="class-section">`;
         html += `<h2>⚠ Extreme Case Testing</h2>`;
@@ -666,8 +704,8 @@
         d100.forEach(n => { chiSquare += (n - expectedPer) ** 2 / expectedPer; });
         html += `<div class="stats-box">`;
         html += `<p><span class="label">Actual range:</span> ${Math.min(...d100)} - ${Math.max(...d100)} rolls per result (expected ~${expectedPer})</p>`;
-        html += `<p><span class="label">Chi-square:</span> ${chiSquare.toFixed(2)} (below 124 is good for 99 degrees of freedom)</p>`;
-        check(chiSquare < 124, 'd100 distribution looks uniform', `d100 chi-square ${chiSquare.toFixed(2)} is 124 or more`);
+        html += `<p><span class="label">Chi-square:</span> ${chiSquare.toFixed(2)} (fails above 160: perfect dice go over that about once in 10,000 runs; a broken die goes far higher)</p>`;
+        check(chiSquare < 160, 'd100 distribution looks uniform', `d100 chi-square ${chiSquare.toFixed(2)} is 160 or more`);
         html += `</div><table><tr><th>Range</th><th>Rolls</th><th>Bar</th></tr>`;
         for (let i = 0; i < 10; i++) {
             const sum = d100.slice(i * 10, i * 10 + 10).reduce((a, b) => a + b, 0);

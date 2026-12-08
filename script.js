@@ -178,7 +178,9 @@ function getHitPoints(character) {
 }
 
 // Rolls a complete character and returns it as data (no page changes).
-// options: {useHouseRules, useLandlubber, forceClass}; forceClass is a class name, used by tests
+// options: {useHouseRules, useLandlubber, books, forceClass}
+//   books: which books to roll a class from (e.g. ["Core", "Custom"]); all classes if not given
+//   forceClass: a class name, used by tests
 function rollCharacter(options = {}) {
     const useHouseRules = options.useHouseRules || false;
     const useLandlubber = options.useLandlubber || false;
@@ -193,10 +195,15 @@ function rollCharacter(options = {}) {
     const lastName = NAMES.last.find(n => n.roll === lastRoll).name;
 
     // Class
-    const charClass = options.forceClass
-        ? CLASSES.find(c => c.name === options.forceClass)
-        : CLASSES[roll(CLASSES.length) - 1];
-    if (!charClass) throw new Error(`No class named ${options.forceClass}`);
+    let charClass;
+    if (options.forceClass) {
+        charClass = CLASSES.find(c => c.name === options.forceClass);
+        if (!charClass) throw new Error(`No class named ${options.forceClass}`);
+    } else {
+        const pool = classesFromBooks(options.books);
+        if (!pool.length) throw new Error(`No classes in ${options.books.join(', ') || 'no books'}`);
+        charClass = pool[roll(pool.length) - 1];
+    }
 
     // Origin (Deep One d8): its modifiers replace the class modifiers.
     // Subclass (Deep One Warrior/Shaman, Time Traveler type): adds features and may replace gear tables.
@@ -280,6 +287,11 @@ function rollCharacter(options = {}) {
         ritual: charClass.rituals ? rollOnTable('RITUALS') : null,
         physicalTrademark: rollOnTable('PHYSICAL_TRADEMARKS')
     };
+}
+
+// Classes whose book is in the list (all classes if no list is given)
+function classesFromBooks(books) {
+    return books ? CLASSES.filter(c => books.includes(c.book)) : CLASSES;
 }
 
 // "d8" -> 8
@@ -387,10 +399,19 @@ function renderCharacter(character) {
     }
 }
 
+// Books ticked in the class filter (Core, Down Among the Dead, Custom).
+// null (all classes) if the page has no class filter.
+function selectedBooks() {
+    const boxes = [...document.querySelectorAll('.book-checkbox')];
+    if (!boxes.length) return null;
+    return boxes.filter(box => box.checked).map(box => box.value);
+}
+
 function generateCharacter() {
     currentCharacter = rollCharacter({
         useHouseRules: document.getElementById('houseRulesCheckbox')?.checked || false,
-        useLandlubber: document.getElementById('landlubberCheckbox')?.checked || false
+        useLandlubber: document.getElementById('landlubberCheckbox')?.checked || false,
+        books: selectedBooks()
     });
     renderCharacter(currentCharacter);
 }
@@ -486,12 +507,29 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    // Class filter: at least one book must stay ticked
+    document.querySelectorAll('.book-checkbox').forEach(box => {
+        box.addEventListener('change', function() {
+            const note = document.getElementById('classBooksNote');
+            if (selectedBooks().length === 0) {
+                this.checked = true;
+                note.textContent = 'At least one book must be selected.';
+            } else {
+                note.textContent = '';
+            }
+        });
+    });
+
     // Load the data files, then roll the first character
     const generateBtn = document.getElementById('generateBtn');
     generateBtn.disabled = true;
     loadData()
         .then(() => {
             generateBtn.disabled = false;
+            // Show how many classes each book has, e.g. "Core (6)"
+            document.querySelectorAll('.book-count').forEach(span => {
+                span.textContent = `(${classesFromBooks([span.dataset.book]).length})`;
+            });
             generateCharacter();
         })
         .catch(error => {

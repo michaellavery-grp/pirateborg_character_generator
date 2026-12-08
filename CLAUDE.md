@@ -11,7 +11,7 @@
 ### Running the site and the tests
 The pages load their tables from `data/*.json`, which browsers block on `file://` pages. Serve the folder:
 `python3 -m http.server` and open http://localhost:8000 (GitHub Pages serves it as-is).
-`test_abilities.html` loads the real `script.js` and data files and puts a pass/fail summary at the top (142 checks). `variance_analysis.html` is self-contained (3d6 vs 4d6-drop-lowest statistics).
+`test_abilities.html` loads the real `script.js` and data files and puts a pass/fail summary at the top (145 checks). `variance_analysis.html` is self-contained (3d6 vs 4d6-drop-lowest statistics).
 
 ### Data files (`data/`)
 - `names.json`: `first` (`{roll, male, female}`), `middle`, `last` (`{roll, name}`); 2d6 read left to right, 11-66.
@@ -32,12 +32,14 @@ The pages load their tables from `data/*.json`, which browsers block on `file://
 - `origin: "TABLE"`: rolled first; the entry's `modifiers` replace the class modifiers. Entries may have `abilityChoices`, `extraHp` (e.g. `"d4"`, high-sided under house rules) and `note`. (Deep One: `DEEP_ONE_ORIGINS`.)
 - `subclass: "TABLE"`: rolled for a subclass. Entries may have `note`, `grants: [{label, table}]` (extra feature rolls), and `replaces: {clothing, fancyGear}` (tables used instead of the normal ones). Deep One: Warrior grants a cultural weapon; Shaman grants a spellcasting focus and a pelagic sorcery spell. Time Traveler: each type replaces clothing and fancy gear.
 - `abilityChoices: N`: player picks N *different* abilities for +1 each (drop-downs `abilityBonusSelect1/2`; `chooseBonusAbility()` swaps picks).
-- `rituals: true`: gets an arcane ritual (Zealot, Sorcerer). `homebrew: true`: not from a published book.
+- `book`: `"Core"`, `"Down Among the Dead"` or `"Custom"`. The page's class filter checkboxes (`.book-checkbox`, values matching `book`) choose which books random classes come from.
+- `rituals: true`: gets an arcane ritual (Zealot, Sorcerer).
 
 ### Generator structure (`script.js`, no table data)
 - `loadData()` fetches the JSON files (sets `NAMES`, `CLASSES`, `DICE_TABLES`); the page calls it on load, then generates.
-- `rollCharacter(options)` returns the character as data. Options: `useHouseRules`, `useLandlubber`, `forceClass`. Result includes `origin`, `subclass` and `features` (`[{label, text}]`).
+- `rollCharacter(options)` returns the character as data. Options: `useHouseRules`, `useLandlubber`, `books` (list of books to roll a class from; all if omitted; empty list throws), `forceClass`. Result includes `origin`, `subclass` and `features` (`[{label, text}]`).
 - `renderCharacter()` / `renderAbilities()` write to the page; `generateCharacter()` = checkboxes -> roll -> render.
+- `classesFromBooks(books)` filters `CLASSES` by book; `selectedBooks()` reads the ticked checkboxes (null if the page has none). At least one box always stays ticked.
 - `tablesUsedBy(charClass)` lists every table a class refers to (the tests check they all exist).
 - The `DOMContentLoaded` handler returns early if there is no `generateBtn`, so test pages can load `script.js`.
 
@@ -47,7 +49,7 @@ The pages load their tables from `data/*.json`, which browsers block on `file://
 - `getHitPoints()` = max(1, `hpRoll` + `extraHpRoll` + final Toughness).
 
 ### Adding a new class or subclass
-1. Add the class to `data/classes.json`.
+1. Add the class to `data/classes.json`, with its `book` (a new book also needs a checkbox in `index.html`).
 2. Add its tables (feature, origin, subclass, any granted or replacement tables) to a file in `data/`, each with `die` and exactly that many faces of `entries`. A new data file also goes in `TABLE_FILES` in `script.js`.
 3. Only new kinds of rule need code: handle them in `rollCharacter()` and show them in `renderCharacter()`.
 4. Run the tests: table sizes and missing table names are checked automatically.

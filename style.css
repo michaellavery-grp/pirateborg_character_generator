@@ -105,6 +105,33 @@ body {
     user-select: none;
 }
 
+/* Class filter: one row of book checkboxes */
+.class-books {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 25px;
+}
+
+.class-books-title {
+    color: #d4af37;
+    font-weight: bold;
+}
+
+.book-count {
+    color: #8b7d6b;
+}
+
+.class-books-note {
+    flex-basis: 100%;
+    color: #ff6b6b;
+    font-size: 0.9em;
+}
+
+.class-books-note:empty {
+    display: none;
+}
+
 .lottie-animation {
     display: flex;
     justify-content: center;

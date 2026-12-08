@@ -1,8 +1,9 @@
 {
-  "_about": "Classes. hp / devilsLuck are dice. feature = class feature table. origin = table whose roll replaces the ability modifiers. subclass = table rolled for a subclass. abilityChoices = number of different abilities the player picks for +1. rituals = gets an arcane ritual. homebrew = not from a published book.",
+  "_about": "Classes. hp / devilsLuck are dice. feature = class feature table. origin = table whose roll replaces the ability modifiers. subclass = table rolled for a subclass. abilityChoices = number of different abilities the player picks for +1. rituals = gets an arcane ritual. book = Core, Down Among the Dead or Custom (the class filter checkboxes on the page).",
   "classes": [
     {
       "name": "Brute",
+      "book": "Core",
       "hp": "d12",
       "devilsLuck": "d2",
       "abilities": "A tough melee combatant prone to fits of RAGE. When you're not bashing, smashing, slashing or crashing, you're ... well, that's all you really know how to do. you can't use Arcane Rituals, but your muscles are basically \"magic.\" (pg. 34)",
@@ -20,6 +21,7 @@
     },
     {
       "name": "Rapscallion",
+      "book": "Core",
       "hp": "d8",
       "devilsLuck": "d2",
       "abilities": "A sneaky, cutthroat scallywag good at backstabbing, breaking and entering, stealing, cheating and escaping. Found in taverns, shadows, and shallow graves. You will need a deck of playing cards... (pg.36)",
@@ -37,6 +39,7 @@
     },
     {
       "name": "Buccaneer",
+      "book": "Core",
       "hp": "d8",
       "devilsLuck": "d2",
       "abilities": "Buccaneers are skilled trackers and survivalists. Also expert sharpshooters. Start with musket and 10 + PRESENCE rounds of shot. (pg. 38)",
@@ -54,6 +57,7 @@
     },
     {
       "name": "Swashbuckler",
+      "book": "Core",
       "hp": "d10",
       "devilsLuck": "d2",
       "abilities": "A brash fighter with bravado and swagger. (pg. 41)",
@@ -71,6 +75,7 @@
     },
     {
       "name": "Zealot",
+      "book": "Core",
       "hp": "d8",
       "devilsLuck": "d4",
       "abilities": "A clergy member, cultist, shaman or believer. Thou may use ancient relics and arcane rituals whilst wearing medium armor (tier 2 or lower). d2 + SPIRIT prayers per day. (pg. 42)",
@@ -89,6 +94,7 @@
     },
     {
       "name": "Sorcerer",
+      "book": "Core",
       "hp": "d8",
       "devilsLuck": "d4",
       "abilities": "An eldritch occultist, frail and enigmatic. They are conduits for meddlesome natural spirits and devious necromantic entities. (pg. 44)",
@@ -107,6 +113,7 @@
     },
     {
       "name": "The Antiquarian",
+      "book": "Down Among the Dead",
       "hp": "d8",
       "devilsLuck": "d2",
       "abilities": "Down Among the Dead (pg. 8)",
@@ -125,6 +132,7 @@
     },
     {
       "name": "Deep One",
+      "book": "Down Among the Dead",
       "hp": "d6",
       "devilsLuck": "d2",
       "abilities": "Down Among the Dead (pg. 10-11)",
@@ -140,6 +148,7 @@
     },
     {
       "name": "Unlocked Soul",
+      "book": "Down Among the Dead",
       "hp": "d4",
       "devilsLuck": "d2",
       "abilities": "Down Among the Dead (pg. 12-13)",
@@ -157,7 +166,7 @@
     },
     {
       "name": "Time Traveler",
-      "homebrew": true,
+      "book": "Custom",
       "hp": "d6",
       "devilsLuck": "d4",
       "abilities": "Homebrew. Unstuck in time and washed up in the age of sail, you may not remember which century you left. Your traveler type's clothing and cosmic gear replace the normal clothing and fancy gear rolls.",
