@@ -1,0 +1,178 @@
+{
+  "_about": "Classes. hp / devilsLuck are dice. feature = class feature table. origin = table whose roll replaces the ability modifiers. subclass = table rolled for a subclass. abilityChoices = number of different abilities the player picks for +1. rituals = gets an arcane ritual. homebrew = not from a published book.",
+  "classes": [
+    {
+      "name": "Brute",
+      "hp": "d12",
+      "devilsLuck": "d2",
+      "abilities": "A tough melee combatant prone to fits of RAGE. When you're not bashing, smashing, slashing or crashing, you're ... well, that's all you really know how to do. you can't use Arcane Rituals, but your muscles are basically \"magic.\" (pg. 34)",
+      "modifiers": {
+        "strength": 1,
+        "agility": 0,
+        "presence": -1,
+        "toughness": 1,
+        "spirit": -1
+      },
+      "feature": {
+        "label": "Class Feature",
+        "table": "BRUTE_FEATURES"
+      }
+    },
+    {
+      "name": "Rapscallion",
+      "hp": "d8",
+      "devilsLuck": "d2",
+      "abilities": "A sneaky, cutthroat scallywag good at backstabbing, breaking and entering, stealing, cheating and escaping. Found in taverns, shadows, and shallow graves. You will need a deck of playing cards... (pg.36)",
+      "modifiers": {
+        "strength": -1,
+        "agility": 2,
+        "presence": 0,
+        "toughness": -1,
+        "spirit": 0
+      },
+      "feature": {
+        "label": "Class Feature",
+        "table": "RAPSCALLION_FEATURES"
+      }
+    },
+    {
+      "name": "Buccaneer",
+      "hp": "d8",
+      "devilsLuck": "d2",
+      "abilities": "Buccaneers are skilled trackers and survivalists. Also expert sharpshooters. Start with musket and 10 + PRESENCE rounds of shot. (pg. 38)",
+      "modifiers": {
+        "strength": 0,
+        "agility": -1,
+        "presence": 2,
+        "toughness": 0,
+        "spirit": -1
+      },
+      "feature": {
+        "label": "Class Feature",
+        "table": "BUCCANEER_FEATURES"
+      }
+    },
+    {
+      "name": "Swashbuckler",
+      "hp": "d10",
+      "devilsLuck": "d2",
+      "abilities": "A brash fighter with bravado and swagger. (pg. 41)",
+      "modifiers": {
+        "strength": 1,
+        "agility": 1,
+        "presence": -1,
+        "toughness": 0,
+        "spirit": -1
+      },
+      "feature": {
+        "label": "Class Feature",
+        "table": "SWASHBUCKLER_FEATURES"
+      }
+    },
+    {
+      "name": "Zealot",
+      "hp": "d8",
+      "devilsLuck": "d4",
+      "abilities": "A clergy member, cultist, shaman or believer. Thou may use ancient relics and arcane rituals whilst wearing medium armor (tier 2 or lower). d2 + SPIRIT prayers per day. (pg. 42)",
+      "modifiers": {
+        "strength": 0,
+        "agility": -1,
+        "presence": 0,
+        "toughness": -1,
+        "spirit": 2
+      },
+      "feature": {
+        "label": "Class Feature",
+        "table": "ZEALOT_FEATURES"
+      },
+      "rituals": true
+    },
+    {
+      "name": "Sorcerer",
+      "hp": "d8",
+      "devilsLuck": "d4",
+      "abilities": "An eldritch occultist, frail and enigmatic. They are conduits for meddlesome natural spirits and devious necromantic entities. (pg. 44)",
+      "modifiers": {
+        "strength": -1,
+        "agility": 0,
+        "presence": 0,
+        "toughness": -1,
+        "spirit": 2
+      },
+      "feature": {
+        "label": "Class Feature",
+        "table": "SORCERER_FEATURES"
+      },
+      "rituals": true
+    },
+    {
+      "name": "The Antiquarian",
+      "hp": "d8",
+      "devilsLuck": "d2",
+      "abilities": "Down Among the Dead (pg. 8)",
+      "modifiers": {
+        "strength": 0,
+        "agility": 0,
+        "presence": 0,
+        "toughness": 0,
+        "spirit": 0
+      },
+      "abilityChoices": 1,
+      "feature": {
+        "label": "Antiquarian Skill",
+        "table": "ANTIQUARIAN_FEATURES"
+      }
+    },
+    {
+      "name": "Deep One",
+      "hp": "d6",
+      "devilsLuck": "d2",
+      "abilities": "Down Among the Dead (pg. 10-11)",
+      "modifiers": {
+        "strength": 0,
+        "agility": 0,
+        "presence": 0,
+        "toughness": 0,
+        "spirit": 0
+      },
+      "origin": "DEEP_ONE_ORIGINS",
+      "subclass": "DEEP_ONE_SUBCLASSES"
+    },
+    {
+      "name": "Unlocked Soul",
+      "hp": "d4",
+      "devilsLuck": "d2",
+      "abilities": "Down Among the Dead (pg. 12-13)",
+      "modifiers": {
+        "strength": -1,
+        "agility": -1,
+        "presence": -1,
+        "toughness": -1,
+        "spirit": -1
+      },
+      "feature": {
+        "label": "Class Feature",
+        "table": "UNLOCKED_SOUL_FEATURES"
+      }
+    },
+    {
+      "name": "Time Traveler",
+      "homebrew": true,
+      "hp": "d6",
+      "devilsLuck": "d4",
+      "abilities": "Homebrew. Unstuck in time and washed up in the age of sail, you may not remember which century you left. Your traveler type's clothing and cosmic gear replace the normal clothing and fancy gear rolls.",
+      "modifiers": {
+        "strength": -1,
+        "agility": 0,
+        "presence": 1,
+        "toughness": -1,
+        "spirit": 1
+      },
+      "feature": {
+        "label": "Temporal Gift",
+        "table": "TIME_TRAVELER_FEATURES"
+      },
+      "subclass": "TIME_TRAVELER_TYPES"
+    }
+  ]
+}

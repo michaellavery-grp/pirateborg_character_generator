@@ -8,13 +8,15 @@ A web-based character generator for the PIRATE BORG tabletop roleplaying game, c
 - **Print-Friendly Layout**: Clean, single-page character sheets optimized for printing
 - **Dark Aesthetic**: Grimy pirate theme with blood red and gold accents
 - **Authentic Game Mechanics**: Uses 3d6 for ability scores (optional 4d6 drop lowest)
-- **Nine Pirate Classes**: Brute, Rapscallion, Buccaneer, Swashbuckler, Zealot, Sorcerer, plus The Antiquarian, Deep One and Unlocked Soul from *Down Among the Dead*
+- **Ten Pirate Classes**: Brute, Rapscallion, Buccaneer, Swashbuckler, Zealot, Sorcerer, plus The Antiquarian, Deep One and Unlocked Soul from *Down Among the Dead*, and the homebrew Time Traveler
+- **Data in JSON**: every table lives in `data/*.json`, so classes and tables can be edited without touching code
 - **20 Arcane Rituals**: From "Call of the Sea" to "Weathercraft"
 - **Character Depth**: Backgrounds, distinctive flaws, physical trademarks, and more
 
 ## Quick Start
 
-1. Open `index.html` in any modern web browser
+1. Visit the live site, or run it locally: in this folder run `python3 -m http.server` and open http://localhost:8000
+   (the page loads its tables from `data/*.json`, which browsers block when `index.html` is opened directly as a file)
 2. A random character will be generated automatically
 3. Click "ROLL A NEW SCALLYWAG" to generate a new character
 4. Click the print button (🖨️) to print your character sheet
@@ -95,11 +97,29 @@ An eldritch occultist, frail and enigmatic.
 | 7 | Abyssal (ocean floor) | +1 Toughness; lure light source, sees in the dark, +2 DR in sunlight |
 | 8 | Ancient (Elder God descendant) | +2 Spirit; huge, Defense rolls +1, d4 extra HP |
 
-- **Class Feature (d8)**: Spellcasting focus
+- **Subclass (d2)**:
+  - **Warrior**: d8 cultural weapon (coral long knife, swordfish cutlass, sawfish machete, sea urchin flail, narwhal tusk spear, ancestral trident, driftwood with stingray spikes, sharpened teeth and claws). No spellcasting focus.
+  - **Shaman**: d8 spellcasting focus (coral staff ... octopus or squid) and one d6 Pelagic Sorcery spell: Hydromancy, Call Lightning, Summon Coastal Animals, Abyssal Madness, Alter Temperature, Weathercharm. Test Spirit DR12 to cast; cast d2 + Spirit times a day; crits and fumbles are resolved by the GM.
 
 ### Unlocked Soul (d4 HP) - *Down Among the Dead* pg. 12-13
 - **Ability Modifiers**: -1 to all abilities
 - **Class Feature (d6)**: Frozen in Time, Wraith Walk, Skeleton's Cant, Visions of Doom, Aqueous Symbiosis, Netherworld Reject
+
+### Time Traveler (d6 HP) - Homebrew
+- **Ability Modifiers**: Presence +1, Spirit +1, Strength -1, Toughness -1; d4 Devil's Luck
+- **Temporal Gift (d6)**: Deja Vu, Pocket Paradox, Temporal Blink, Future Knowledge, Universal Translator, Anachronism
+- **Traveler Type (d6)**: each type has its own d4 clothing and d4 cosmic gear tables, which replace the normal clothing and fancy gear rolls:
+
+| d6 | Traveler Type | In the style of |
+|---|---|---|
+| 1 | The Wandering Doctor | Doctor Who (Tom Baker) |
+| 2 | The Accidental Teen | Back to the Future (Marty McFly) |
+| 3 | The Victorian Inventor | H.G. Wells, *The Time Machine* |
+| 4 | The Lost Expedition | Land of the Lost |
+| 5 | The Dimension-Hopping Scientist | Rick and Morty |
+| 6 | The Hitchhiker | The Hitchhiker's Guide to the Galaxy |
+
+All Time Traveler numbers and items are first drafts in `data/time_traveler.json`.
 
 ## Arcane Rituals
 
@@ -150,7 +170,26 @@ An eldritch occultist, frail and enigmatic.
 
 ## Release Notes
 
-### v0.8.0 - "Down Among the Dead" (Current)
+### v0.9.0 - "Unstuck in Time" (Current)
+**Date**: December 8, 2026
+
+#### Data Split Into JSON
+- All tables moved out of `script.js` into `data/*.json`; `script.js` now only rolls dice and fills in the sheet
+- Classes refer to their tables by name, so a new class or subclass is a JSON edit
+- The site must be served (GitHub Pages, or `python3 -m http.server` locally); opening `index.html` as a file shows how to do that
+
+#### New
+- ⏳ **Time Traveler** (homebrew): d6 traveler type with its own clothing and cosmic gear tables
+- 🔱 **Deep One subclasses**: d2 Warrior (d8 cultural weapon) or Shaman (spellcasting focus + one pelagic sorcery spell). Only Shamans get a focus now.
+- The class line on the sheet shows the subclass, e.g. "Deep One (Shaman)"
+
+#### Fixes
+- Test and variance pages now declare UTF-8, so their emoji display correctly when served
+
+#### Testing
+- 142 checks, all passing: every table against its die, every table a class refers to exists, Warrior/Shaman features, Time Traveler gear tables, and no time traveler gear on other classes
+
+### v0.8.0 - "Down Among the Dead"
 **Date**: December 7, 2026
 
 #### New Classes from *Down Among the Dead*
@@ -645,7 +684,14 @@ Items include personal treasures, mysterious artifacts, and grim mementos:
 pirate-borg-generator/
 ├── index.html          # Main HTML structure
 ├── style.css           # Dark aesthetic styling + print rules
-├── script.js           # Character generation logic
+├── script.js           # Dice rolls and character sheet logic (no table data)
+├── data/
+│   ├── names.json          # 2d6 name tables
+│   ├── classes.json        # classes
+│   ├── tables.json         # core tables: backgrounds, gear, rituals, ...
+│   ├── class_tables.json   # class features, Deep One origins and subclasses
+│   └── time_traveler.json  # homebrew Time Traveler tables
+├── test_abilities.html # Tests (serve the folder, then open it)
 └── README.md           # This file
 ```
 

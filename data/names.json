@@ -1,0 +1,477 @@
+{
+  "_about": "Names: 2d6 read left to right (11-66). first names by gender, then a nickname and a surname.",
+  "first": [
+    {
+      "roll": "11",
+      "male": "Esteban",
+      "female": "Bridget"
+    },
+    {
+      "roll": "12",
+      "male": "Richard",
+      "female": "Juliette"
+    },
+    {
+      "roll": "13",
+      "male": "Hendrik",
+      "female": "Esther"
+    },
+    {
+      "roll": "14",
+      "male": "Raymond",
+      "female": "Rose"
+    },
+    {
+      "roll": "15",
+      "male": "John",
+      "female": "Beatrice"
+    },
+    {
+      "roll": "16",
+      "male": "Edmund",
+      "female": "Olive"
+    },
+    {
+      "roll": "21",
+      "male": "Charles",
+      "female": "Antonia"
+    },
+    {
+      "roll": "22",
+      "male": "Peter",
+      "female": "Charlotte"
+    },
+    {
+      "roll": "23",
+      "male": "Oliver",
+      "female": "Isabel"
+    },
+    {
+      "roll": "24",
+      "male": "Barth",
+      "female": "Adine"
+    },
+    {
+      "roll": "25",
+      "male": "Henry",
+      "female": "Angela"
+    },
+    {
+      "roll": "26",
+      "male": "Roger",
+      "female": "Cecile"
+    },
+    {
+      "roll": "31",
+      "male": "Don",
+      "female": "Edwidge"
+    },
+    {
+      "roll": "32",
+      "male": "Martin",
+      "female": "Catalina"
+    },
+    {
+      "roll": "33",
+      "male": "Louis",
+      "female": "Elizabeth"
+    },
+    {
+      "roll": "34",
+      "male": "Fredrick",
+      "female": "Madeleine"
+    },
+    {
+      "roll": "35",
+      "male": "Willem",
+      "female": "Anastasia"
+    },
+    {
+      "roll": "36",
+      "male": "Nicholas",
+      "female": "Emma"
+    },
+    {
+      "roll": "41",
+      "male": "Jerry",
+      "female": "Mary"
+    },
+    {
+      "roll": "42",
+      "male": "Edward",
+      "female": "Francisca"
+    },
+    {
+      "roll": "43",
+      "male": "Alvaro",
+      "female": "Ana"
+    },
+    {
+      "roll": "44",
+      "male": "Gaspar",
+      "female": "Agnes"
+    },
+    {
+      "roll": "45",
+      "male": "Francisco",
+      "female": "Marie"
+    },
+    {
+      "roll": "46",
+      "male": "Johan",
+      "female": "Eleanor"
+    },
+    {
+      "roll": "51",
+      "male": "Carlos",
+      "female": "Anne"
+    },
+    {
+      "roll": "52",
+      "male": "Francis",
+      "female": "Henrietta"
+    },
+    {
+      "roll": "53",
+      "male": "Jacques",
+      "female": "Alice"
+    },
+    {
+      "roll": "54",
+      "male": "Jack",
+      "female": "Margaret"
+    },
+    {
+      "roll": "55",
+      "male": "Francois",
+      "female": "Jeannette"
+    },
+    {
+      "roll": "56",
+      "male": "Silas",
+      "female": "Carmela"
+    },
+    {
+      "roll": "61",
+      "male": "Thomas",
+      "female": "Catherine"
+    },
+    {
+      "roll": "62",
+      "male": "Jacob",
+      "female": "Ursula"
+    },
+    {
+      "roll": "63",
+      "male": "Juan",
+      "female": "Annette"
+    },
+    {
+      "roll": "64",
+      "male": "Philippe",
+      "female": "Gabriela"
+    },
+    {
+      "roll": "65",
+      "male": "Jean",
+      "female": "Esme"
+    },
+    {
+      "roll": "66",
+      "male": "Billy",
+      "female": "Marion"
+    }
+  ],
+  "middle": [
+    {
+      "roll": "11",
+      "name": "Sir/Madam"
+    },
+    {
+      "roll": "12",
+      "name": "Sea"
+    },
+    {
+      "roll": "13",
+      "name": "Turtle"
+    },
+    {
+      "roll": "14",
+      "name": "Siren"
+    },
+    {
+      "roll": "15",
+      "name": "Red"
+    },
+    {
+      "roll": "16",
+      "name": "One-Eye"
+    },
+    {
+      "roll": "21",
+      "name": "Crimson"
+    },
+    {
+      "roll": "22",
+      "name": "Blue"
+    },
+    {
+      "roll": "23",
+      "name": "Water"
+    },
+    {
+      "roll": "24",
+      "name": "Skull"
+    },
+    {
+      "roll": "25",
+      "name": "Tall-Tale"
+    },
+    {
+      "roll": "26",
+      "name": "Old"
+    },
+    {
+      "roll": "31",
+      "name": "Blood"
+    },
+    {
+      "roll": "32",
+      "name": "Mr./Mrs/Ms."
+    },
+    {
+      "roll": "33",
+      "name": "Gunpowder"
+    },
+    {
+      "roll": "34",
+      "name": "King/Queen"
+    },
+    {
+      "roll": "35",
+      "name": "Bow-legged"
+    },
+    {
+      "roll": "36",
+      "name": "Fish"
+    },
+    {
+      "roll": "41",
+      "name": "Whale"
+    },
+    {
+      "roll": "42",
+      "name": "Bones"
+    },
+    {
+      "roll": "43",
+      "name": "Squid"
+    },
+    {
+      "roll": "44",
+      "name": "Scurvy"
+    },
+    {
+      "roll": "45",
+      "name": "Bilge"
+    },
+    {
+      "roll": "46",
+      "name": "Shark"
+    },
+    {
+      "roll": "51",
+      "name": "Heart"
+    },
+    {
+      "roll": "52",
+      "name": "The Bride/Groom"
+    },
+    {
+      "roll": "53",
+      "name": "Black"
+    },
+    {
+      "roll": "54",
+      "name": "White"
+    },
+    {
+      "roll": "55",
+      "name": "Death"
+    },
+    {
+      "roll": "56",
+      "name": "Devil"
+    },
+    {
+      "roll": "61",
+      "name": "Knife"
+    },
+    {
+      "roll": "62",
+      "name": "Claw"
+    },
+    {
+      "roll": "63",
+      "name": "Rat"
+    },
+    {
+      "roll": "64",
+      "name": "Dark"
+    },
+    {
+      "roll": "65",
+      "name": "Green"
+    },
+    {
+      "roll": "66",
+      "name": "Planktooth"
+    }
+  ],
+  "last": [
+    {
+      "roll": "11",
+      "name": "Perez"
+    },
+    {
+      "roll": "12",
+      "name": "Thompson"
+    },
+    {
+      "roll": "13",
+      "name": "Jansen"
+    },
+    {
+      "roll": "14",
+      "name": "Williams"
+    },
+    {
+      "roll": "15",
+      "name": "Alva"
+    },
+    {
+      "roll": "16",
+      "name": "Dubois"
+    },
+    {
+      "roll": "21",
+      "name": "De Leon"
+    },
+    {
+      "roll": "22",
+      "name": "Brown"
+    },
+    {
+      "roll": "23",
+      "name": "Jones"
+    },
+    {
+      "roll": "24",
+      "name": "Johnson"
+    },
+    {
+      "roll": "25",
+      "name": "Thatch"
+    },
+    {
+      "roll": "26",
+      "name": "Davies"
+    },
+    {
+      "roll": "31",
+      "name": "Archer"
+    },
+    {
+      "roll": "32",
+      "name": "Blanc"
+    },
+    {
+      "roll": "33",
+      "name": "Evans"
+    },
+    {
+      "roll": "34",
+      "name": "Wright"
+    },
+    {
+      "roll": "35",
+      "name": "Smith"
+    },
+    {
+      "roll": "36",
+      "name": "Wilson"
+    },
+    {
+      "roll": "41",
+      "name": "Bernard"
+    },
+    {
+      "roll": "42",
+      "name": "Roberts"
+    },
+    {
+      "roll": "43",
+      "name": "White"
+    },
+    {
+      "roll": "44",
+      "name": "Jean"
+    },
+    {
+      "roll": "45",
+      "name": "Santiago"
+    },
+    {
+      "roll": "46",
+      "name": "Morel"
+    },
+    {
+      "roll": "51",
+      "name": "Rodriguez"
+    },
+    {
+      "roll": "52",
+      "name": "Garcia"
+    },
+    {
+      "roll": "53",
+      "name": "Robinson"
+    },
+    {
+      "roll": "54",
+      "name": "Lopez"
+    },
+    {
+      "roll": "55",
+      "name": "Baker"
+    },
+    {
+      "roll": "56",
+      "name": "Black"
+    },
+    {
+      "roll": "61",
+      "name": "Bonnet"
+    },
+    {
+      "roll": "62",
+      "name": "Walker"
+    },
+    {
+      "roll": "63",
+      "name": "Martin"
+    },
+    {
+      "roll": "64",
+      "name": "Jackson"
+    },
+    {
+      "roll": "65",
+      "name": "Diaz"
+    },
+    {
+      "roll": "66",
+      "name": "Taylor"
+    }
+  ]
+}

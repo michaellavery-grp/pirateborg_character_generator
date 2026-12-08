@@ -1,0 +1,893 @@
+{
+  "_about": "Core PIRATE BORG tables. Each table: die = the die rolled, entries = one per face. An entry with rolls: N covers N faces in a row; subRoll: {die, results} rolls again; rollOn: TABLE rolls on another table.",
+  "BACKGROUNDS": {
+    "die": 100,
+    "entries": [
+      {
+        "name": "sailor",
+        "silver": "2d6 x 10s",
+        "item": "a reason to go to sea",
+        "rolls": 20
+      },
+      {
+        "name": "actor",
+        "silver": "2d6 x 10s",
+        "item": "a play or book"
+      },
+      {
+        "name": "apothecary",
+        "silver": "2d6 x 10s",
+        "item": "healing kit"
+      },
+      {
+        "name": "artist",
+        "silver": "2d6 x 10s",
+        "item": "art supplies"
+      },
+      {
+        "name": "assassin",
+        "silver": "2d6 x 10s",
+        "item": "a dagger"
+      },
+      {
+        "name": "bandit",
+        "silver": "2d6 x 10s",
+        "item": "a club"
+      },
+      {
+        "name": "barkeep",
+        "silver": "2d6 x 10s",
+        "item": "a flask of fine rum"
+      },
+      {
+        "name": "blacksmith",
+        "silver": "2d6 x 10s",
+        "item": "a set of files and tools"
+      },
+      {
+        "name": "bosun",
+        "silver": "2d6 x 10s",
+        "item": "the trust of the entire crew"
+      },
+      {
+        "name": "business person",
+        "silver": "3d6 x 10s",
+        "item": "a profitable past"
+      },
+      {
+        "name": "cabin boy/girl",
+        "silver": "2d8 x 10s",
+        "item": "a small toy or trinket",
+        "genderedName": {
+          "male": "cabin boy",
+          "female": "cabin girl"
+        }
+      },
+      {
+        "name": "captain",
+        "silver": "2d8 x 10s",
+        "item": "a spyglass"
+      },
+      {
+        "name": "former captive",
+        "silver": "1d8 x 10s",
+        "item": "your freedom"
+      },
+      {
+        "name": "castaway",
+        "silver": "2d4 x 10s",
+        "item": "a keepsake from the island"
+      },
+      {
+        "name": "chef",
+        "silver": "2d6 x 10s",
+        "item": "a book of recipes"
+      },
+      {
+        "name": "cook",
+        "silver": "2d6 x 10s",
+        "item": "some fine cooking spices"
+      },
+      {
+        "name": "craftsman",
+        "silver": "2d6 x 10s",
+        "item": "a set of tools"
+      },
+      {
+        "name": "criminal",
+        "silver": "1d10 x 10s",
+        "item": "lock picks or a crowbar"
+      },
+      {
+        "name": "cultist",
+        "silver": "2d6 x 10s",
+        "item": "a book of scripture"
+      },
+      {
+        "name": "deserter",
+        "silver": "2d4 x 10s",
+        "item": "a small bounty on your head"
+      },
+      {
+        "name": "doctor",
+        "silver": "3d6 x 10s",
+        "item": "a medical kit"
+      },
+      {
+        "name": "explorer",
+        "silver": "2d6 x 10s",
+        "item": "a map and compass"
+      },
+      {
+        "name": "farmer",
+        "silver": "2d4 x 10s",
+        "item": "a reason to leave your farm"
+      },
+      {
+        "name": "first mate",
+        "silver": "2d6 x 10s",
+        "item": "a loyal friend"
+      },
+      {
+        "name": "gambler",
+        "silver": "1d12 x 10s",
+        "item": "a sizable debt"
+      },
+      {
+        "name": "grave robber",
+        "silver": "2d6 x 10s",
+        "item": "something from a corpse"
+      },
+      {
+        "name": "guard",
+        "silver": "2d6 x 10s",
+        "item": "a keen eye for mischief"
+      },
+      {
+        "name": "gunner",
+        "silver": "2d6 x 10s",
+        "item": "skill at shooting"
+      },
+      {
+        "name": "harlot",
+        "silver": "2d8 x 10s",
+        "item": "an admirer and syphilis"
+      },
+      {
+        "name": "heretic",
+        "silver": "2d4 x 10s",
+        "item": "a blasphemous disposition"
+      },
+      {
+        "name": "homemaker",
+        "silver": "2d6 x 10s",
+        "item": "a loved one back home"
+      },
+      {
+        "name": "hunter",
+        "silver": "2d4 x 10s",
+        "item": "a skinning knife"
+      },
+      {
+        "name": "former servant",
+        "silver": "2d4 x 10s",
+        "item": "someone looking for you"
+      },
+      {
+        "name": "innkeeper",
+        "silver": "2d4 x 10s",
+        "item": "a small inn somewhere"
+      },
+      {
+        "name": "landowner",
+        "silver": "3d6 x 10s",
+        "item": "property somewhere"
+      },
+      {
+        "name": "loner",
+        "silver": "2d6 x 10s",
+        "item": "a dislike of others"
+      },
+      {
+        "name": "cartographer",
+        "silver": "2d6 x 10s",
+        "item": "map making tools"
+      },
+      {
+        "name": "marine",
+        "silver": "2d6 x 10s",
+        "item": "a military cutlass"
+      },
+      {
+        "name": "medic",
+        "silver": "2d6 x 10s",
+        "item": "a medical kit"
+      },
+      {
+        "name": "merchant",
+        "silver": "2d8 x 10s",
+        "item": "good negotiating skills"
+      },
+      {
+        "name": "military",
+        "silver": "2d6 x 10s",
+        "item": "combat training"
+      },
+      {
+        "name": "missionary",
+        "silver": "2d4 x 10s",
+        "item": "a holy symbol and scripture"
+      },
+      {
+        "name": "monk",
+        "silver": "2d6 x 10s",
+        "item": "a holy symbol and scripture"
+      },
+      {
+        "name": "musician",
+        "silver": "2d6 x 10s",
+        "item": {
+          "rollOn": "INSTRUMENTS"
+        }
+      },
+      {
+        "name": "naval deserter",
+        "silver": "2d4 x 10s",
+        "item": "a price on your head"
+      },
+      {
+        "name": "navigator",
+        "silver": "2d6 x 10s",
+        "item": "a compass"
+      },
+      {
+        "name": "noble",
+        "silver": "3d6 x 10s",
+        "item": "good manners"
+      },
+      {
+        "name": "nobody",
+        "silver": "2d4 x 10s",
+        "item": "a desire for a purpose"
+      },
+      {
+        "name": "nurse",
+        "silver": "2d6 x 10s",
+        "item": "a medical kit"
+      },
+      {
+        "name": "officer",
+        "silver": "2d8 x 10s",
+        "item": "a cutlass and military training"
+      },
+      {
+        "name": "orphan",
+        "silver": "2d4 x 10s",
+        "item": "a longing for new parental figures"
+      },
+      {
+        "name": "performer",
+        "silver": "2d6 x 10s",
+        "item": {
+          "rollOn": "INSTRUMENTS"
+        }
+      },
+      {
+        "name": "philosopher",
+        "silver": "2d6 x 10s",
+        "item": "a book and a puzzling disposition"
+      },
+      {
+        "name": "pilot",
+        "silver": "2d6 x 10s",
+        "item": "a compass"
+      },
+      {
+        "name": "pirate",
+        "silver": "2d6 x 10s",
+        "item": "an empty bottle of rum"
+      },
+      {
+        "name": "politician",
+        "silver": "2d6 x 10s",
+        "item": "skill at deception"
+      },
+      {
+        "name": "priest",
+        "silver": "2d6 x 10s",
+        "item": "a holy symbol and scripture"
+      },
+      {
+        "name": "privateer",
+        "silver": "2d6 x 10s",
+        "item": "a letter of marque"
+      },
+      {
+        "name": "quartermaster",
+        "silver": "2d6 x 10s",
+        "item": "the respect of a ship's crew"
+      },
+      {
+        "name": "refugee",
+        "silver": "2d4 x 10s",
+        "item": "strong survival instincts"
+      },
+      {
+        "name": "religious follower",
+        "silver": "2d4 x 10s",
+        "item": "a strong sense of faith"
+      },
+      {
+        "name": "revolutionary",
+        "silver": "2d6 x 10s",
+        "item": "bold plans and a few allies"
+      },
+      {
+        "name": "rumored sorcerer",
+        "silver": "2d6 x 10s",
+        "item": "dark and powerful knowledge"
+      },
+      {
+        "name": "runaway",
+        "silver": "2d4 x 10s",
+        "item": "a desire for a new home"
+      },
+      {
+        "name": "sail maker",
+        "silver": "2d6 x 10s",
+        "item": "skill with sails"
+      },
+      {
+        "name": "scholar",
+        "silver": "2d8 x 10s",
+        "item": "a few books"
+      },
+      {
+        "name": "scoundrel",
+        "silver": "2d8 x 10s",
+        "item": "a few enemies along the way"
+      },
+      {
+        "name": "scout",
+        "silver": "2d6 x 10s",
+        "item": "keen senses and a map"
+      },
+      {
+        "name": "shaman",
+        "silver": "2d4 x 10s",
+        "item": "herbs and mystic knowledge"
+      },
+      {
+        "name": "shipwright",
+        "silver": "2d6 x 10s",
+        "item": "skill with woodworking"
+      },
+      {
+        "name": "smuggler",
+        "silver": "2d6 x 10s",
+        "item": "a bounty on your head"
+      },
+      {
+        "name": "soldier",
+        "silver": "2d6 x 10s",
+        "item": "a tactical mind"
+      },
+      {
+        "name": "spy",
+        "silver": "2d6 x 10s",
+        "item": "a dark cloak"
+      },
+      {
+        "name": "student",
+        "silver": "2d4 x 10s",
+        "item": "a strong will to learn"
+      },
+      {
+        "name": "surgeon",
+        "silver": "2d6 x 10s",
+        "item": "a medical kit"
+      },
+      {
+        "name": "thief",
+        "silver": "1d12 x 10s",
+        "item": "lock picks"
+      },
+      {
+        "name": "vagabond",
+        "silver": "2d4 x 10s",
+        "item": "a leather backpack"
+      },
+      {
+        "name": "victim",
+        "silver": "2d6 x 10s",
+        "item": "a haunted past"
+      },
+      {
+        "name": "warrior",
+        "silver": "2d4 x 10s",
+        "item": "a cultural weapon"
+      },
+      {
+        "name": "whaler",
+        "silver": "2d4 x 10s",
+        "item": "a harpoon"
+      },
+      {
+        "name": "writer",
+        "silver": "2d6 x 10s",
+        "item": "ink, quills, and parchment"
+      }
+    ]
+  },
+  "THING_OF_IMPORTANCE": {
+    "die": 100,
+    "entries": [
+      "animal pelt",
+      "oyster pearl",
+      "silver locket",
+      "conch shell",
+      "pipe carved from wood",
+      "severed toes from bandits",
+      "evil jade figurine",
+      "ancient gold coin",
+      "piece of a treasure map",
+      "map of an unknown place",
+      "diary written in another language",
+      "ivory chess piece",
+      "ivory dice",
+      "jar containing a severed hand",
+      "necklace of bones & feathers",
+      "book of scripture",
+      "hand you found as a child",
+      "bizarre silk handkerchief",
+      "pouch containing animal teeth",
+      "old fillet knife",
+      "faceted ball of strange fish",
+      "piece of colorful coral",
+      "small ship in a bottle",
+      "letter from a loved one",
+      "the portrait of a dead explorer",
+      "some embossed snuff, a necromaid",
+      "vial of holy water from clergy in old homeport",
+      "the remains of a small squid in a jar",
+      "precious cooking salts in a tiny chest",
+      "tankard made from a horn",
+      "jar of the finest tobacco",
+      "golden letter opener",
+      "small, mint bronze owl figurine",
+      "collection of sea shells and rocks",
+      "necklace carved from jade",
+      "a recently deceased relative will naming you as the sole heir",
+      "drawing of a loved one",
+      "bag of 'magical' white powder",
+      "old rusted key with a blue gem that glows in the moonlight",
+      "compass that doesn't point north",
+      "clay jar you are using as an urn",
+      "definitive proof of an enemy's (or loved one's) crime",
+      "small golden bell",
+      "old bottle of red wine (Bordeaux, incredible vintage)",
+      "jar of dried jellyfish dust",
+      "multi-colored feather",
+      "necklace from a loved one",
+      "ring that doesn't fit on your fingers",
+      "single diamond earring",
+      "finely made leather eye patch",
+      "set of gardening tools",
+      "dried flower",
+      "animal skull",
+      "human skull",
+      "gem that glows in seawater",
+      "dinosaur or monster bone or claw",
+      "jar of fireflies",
+      "leather-bound tome in a language you don't recognize",
+      "blueprints to a new type of ship",
+      "carved arrowhead",
+      "stone tablet inscribed with ancient pictographs or hieroglyphs",
+      "perfect cube made of crystal",
+      {
+        "subRoll": {
+          "die": 4,
+          "results": [
+            "tattoo: love",
+            "tattoo: revenge",
+            "tattoo: ancestor",
+            "tattoo: unknown origin"
+          ]
+        }
+      },
+      "bottle of perfumed oil",
+      "broken set of manacles",
+      "broken compass",
+      "pewel with one shot answer for [?]",
+      "cork from a bottle, from a special occasion",
+      "flag of personal significance",
+      "broken spyglass with a scroll or map hidden inside",
+      "length of rope you made",
+      "carved gaming pieces",
+      "set of runestones",
+      "twig from a very old tree",
+      "noose taken from a corpse",
+      "d'length of chain",
+      "gills scars from lashes on your back",
+      "long scar on your face",
+      "coconut carved to perfection",
+      "dark robe, cape, or cloak",
+      "cask of strong sassafras beer",
+      "set of keys on a large key ring",
+      "small keg of something valuable (rum, powder, ashes, ASH)",
+      "magnifying lens (glass only)",
+      "cannonball",
+      "deck of cards with d4 cards missing and d6 'extra' cards",
+      "garment from someone special",
+      {
+        "subRoll": {
+          "die": 4,
+          "results": [
+            "wanted poster: legend",
+            "wanted poster: enemy",
+            "wanted poster: loved one",
+            "wanted poster: stranger"
+          ]
+        }
+      },
+      "fancy wig",
+      "letter of political importance",
+      "tanned whale skin or jar of blubber",
+      "petrified egg",
+      "monkey paw extending 1 finger",
+      "memorized poem that sounds like a map",
+      "medallion that might be the top of a staff",
+      "talisman shaped like a snake",
+      "glass vial of dark blood",
+      "shard of crystal",
+      "pipe made of bone",
+      "silver ring"
+    ]
+  },
+  "WEAPONS": {
+    "die": 10,
+    "entries": [
+      "Marlinspike or Belaying Pin (d4)",
+      "Knife or Bayonet (d4)",
+      "Smallsword or Machete (d4)",
+      "Cat O'nine tails(d4, range 10')",
+      "Boarding Axe (d6)",
+      "Cutlass (d6)",
+      "Flintlock Pistol(2d4, range 30')",
+      "Finely crafted Rapier (d8)",
+      "Boarding Pike (d10 range 10')",
+      "Musket (2d6, range 150')"
+    ]
+  },
+  "CLOTHING": {
+    "die": 10,
+    "entries": [
+      "Rags",
+      "Rags",
+      "Commoners Clothes",
+      "Commoners Clothes",
+      "Old Uniform",
+      "Fancy Clothes",
+      "Leather Armor (-d2)",
+      "Hide Armor (-d2)",
+      "Chain shirt (-d4, DR +2)",
+      "Conquistador Plate (-d6, DR +4)"
+    ]
+  },
+  "HATS": {
+    "die": 12,
+    "entries": [
+      "None",
+      "None",
+      "None",
+      "None",
+      "Wig",
+      "Bandanna",
+      "Cavalier",
+      "Bicorne",
+      "Plain tricorne",
+      "Fancy tricorne",
+      "Metal-lined hat (-1 dmg.)",
+      "Morion (-1 dmg.), break for no damage"
+    ]
+  },
+  "CONTAINERS": {
+    "die": 6,
+    "entries": [
+      "bucket (4 items)",
+      "bandolier (6 small items)",
+      "satchel (8 items)",
+      "backpack (10 items)",
+      "large sea chest (20 items)",
+      "dinghy"
+    ]
+  },
+  "CHEAP_GEAR": {
+    "die": 12,
+    "entries": [
+      "lantern (d6 hours of oil)",
+      "d4 candles (1 hour each)",
+      "30' of rope",
+      "shovel",
+      "medical kit",
+      "weighted dice",
+      "flint & steel",
+      "hammer & nails",
+      "mess kit",
+      "pipe & tobacco pouch",
+      "d6 torches (1 hour each)",
+      {
+        "rollOn": "PETS"
+      }
+    ]
+  },
+  "PETS": {
+    "die": 10,
+    "entries": [
+      "snake",
+      "rat",
+      "lizard",
+      "monkey",
+      "parrot",
+      "cat",
+      "dog",
+      "hawk",
+      "hermit crab",
+      "fish in a jar"
+    ]
+  },
+  "FANCY_GEAR": {
+    "die": 12,
+    "entries": [
+      "compass",
+      "spyglass",
+      "fishing rod",
+      {
+        "rollOn": "RELICS"
+      },
+      "bottle of fine rum",
+      "olde pocket watch",
+      "blanket & pillow",
+      "ink, quill, parchment",
+      "worn out book",
+      "tent",
+      "whetstone",
+      {
+        "rollOn": "INSTRUMENTS"
+      }
+    ]
+  },
+  "RELICS": {
+    "die": 20,
+    "entries": [
+      "Cross of the Paragon",
+      "Conch Shell from the Abyss",
+      "Map inked in Ectoplasm",
+      "Will O' the Wisp lantern",
+      "Pages from the Necronomicon",
+      "Rune-Encrusted flintlock pistol",
+      "Jade Die",
+      "Undead bird",
+      "Mermaid scales",
+      "Charon's Obol",
+      "Cup of the Carpenter",
+      "Heart of the Sea",
+      "Necklace of Eyeballs",
+      "Crown of the Sunken Lord",
+      "Crystalline Skull",
+      "Codex Tablet",
+      "Skeleton Key",
+      "Mummifed monkey head",
+      "Great Old One figurine",
+      "Broken Compass"
+    ]
+  },
+  "INSTRUMENTS": {
+    "die": 10,
+    "entries": [
+      "concertina",
+      "drum",
+      "flute",
+      "fiddle",
+      "banjo",
+      "horn",
+      "hurdy-gurdy",
+      "guitar",
+      "mandolin",
+      "voice of an angel"
+    ]
+  },
+  "IDIOSYNCRASIES": {
+    "die": 20,
+    "entries": [
+      "You smoke constantly, and cough even more.",
+      "\"Functioning\" alcoholic. You're probably drunk right now.",
+      "You bet on everything possible.",
+      "Constantly counting. Teeth, cannon balls... everything.",
+      "Rats are your favorite meal.",
+      "You know every tall tale ever told. You make sure everyone else knows you know them.",
+      "You are afraid of prime numbers larger than 3. d20 rolls of 5, 7, 11, 13, 17, and 19 fill you with superstitious terror.",
+      "You become a murderous grump when hungry.",
+      "Habitual procrastinator... if you even finish the task.",
+      "You are a voluntary insomniac. Sleep is for the dead.",
+      "You prefer to shoot first and never ask questions.",
+      "Overly, annoyingly religious.",
+      "You collect something, and you often talk to your collection.",
+      "They are your friends. Always trying to trick your crewmates, just for fun.",
+      "Why even pay for anything when you can steal it?",
+      "You talk to yourself when alone, but you often think you're alone when you aren't.",
+      "You secretly enjoy the taste of human flesh.",
+      "You always say you \"know the right way\" but are prone to getting lost.",
+      "You blame everyone but yourself for all of your mistakes.",
+      "Extremely obsessive with tasks and relationships."
+    ]
+  },
+  "UNFORTUNATE_INCIDENTS": {
+    "die": 20,
+    "entries": [
+      "Your loved ones were burned alive. Revenge is imminent.",
+      "You are a known pirate. You face the gallows if caught.",
+      "You betrayed former crewmates. Now they hunt you.",
+      "You were marooned on an island for far too long. The voices must be real.",
+      "You stole a ship. The owner wants your money or your head, but will settle for both.",
+      "You escaped captivity, and will never go back.",
+      "A close relative has become your greatest enemy.",
+      "The last three ships you crewed all sank.",
+      "Your last crew was killed by undead. They left you alive on purpose.",
+      "Political leaders hold your loved one(s) captive.",
+      "An undead spirit you don't like possesses you regularly.",
+      "You wronged an infamous pirate lord.",
+      "You narrowly escaped a cannibalistic ending, but you didn't escape that smell.",
+      "You slaughtered them. Like animals.",
+      "You are the mysterious lone survivor of a treasure expedition gone awry.",
+      {
+        "subRoll": {
+          "die": 2,
+          "results": [
+            "You are a failed mutineer.",
+            "You are a successful mutineer."
+          ]
+        }
+      },
+      "A silent ghost haunts you. It is always watching, but only you can see it.",
+      "You deserted the military, but you're sure who knows of it.",
+      "You have no memory before a few days ago.",
+      "You died once already, but Hell didn't want you."
+    ]
+  },
+  "DISTINCTIVE_FLAWS": {
+    "die": 20,
+    "entries": [
+      "Drunken Lush",
+      "Stubborn",
+      "Mocking, sardonic cheer",
+      "Way too loud",
+      "Stupid",
+      "Coward",
+      "Cocky",
+      "Slightly deranged",
+      "Agressive",
+      "Anxious",
+      "Cheater",
+      "Selfish",
+      "Lazy",
+      "Hedonistic",
+      "Impulsive",
+      "Ostentatious",
+      "Paranoid",
+      "Prententious",
+      "Sadistic",
+      "Disloyal"
+    ]
+  },
+  "PHYSICAL_TRADEMARKS": {
+    "die": 20,
+    "entries": [
+      "Cursed: visibly part skeleton/ghost/water/flames/coral.",
+      "Missing an eye.",
+      "Matted, dreaded hair",
+      "Missing a leg: peg leg or crutch",
+      "Missing hand: hook or claw instead.",
+      "Missing an ear",
+      "Many, many tattoos",
+      "Never blinked. Ever.",
+      "Rotten or broken teeth",
+      "Twitches constantly, especially trigger finger.",
+      "A nigh incurable case of scurvy: permanently bleeding gums",
+      "Infested with bugs",
+      "Gnarly facial scar",
+      "Hideously ugly.",
+      "Corpulent",
+      "Increasingly gangrenous.",
+      "Putrid, bilge stench",
+      "Contagious",
+      "Gaunt & Frail",
+      "So good looking, people are jealous"
+    ]
+  },
+  "RITUALS": {
+    "die": 20,
+    "entries": [
+      {
+        "name": "Call of the Sea",
+        "description": "d6 creatures can swim underwater and swim 40' a round for d4 + Spirit hours."
+      },
+      {
+        "name": "Curse of the Drowned",
+        "description": "For d6 rounds, a creature gets +4 to all DRS and is DR -4 to defend against."
+      },
+      {
+        "name": "Dark Delusions",
+        "description": "An illusion or vision of your design appears in the mind of any creatures you can see for d4 + SPIRIT minutes."
+      },
+      {
+        "name": "Obfuscate Time",
+        "description": "d2 creatures recovers 2d10 + SPIRIT HP, but age 2d10 months."
+      },
+      {
+        "name": "Eldritch Tentacles",
+        "description": "They appear and attack up to d6 craetures of your choice, taking d6 damage each."
+      },
+      {
+        "name": "Heart Hex",
+        "description": "Increase the reaction of one creature by one level (pg. 31). If they are already friendly, they fall in love with a crature of your choice for d4 + SPIRIT  days."
+      },
+      {
+        "name": "Thalassomancy",
+        "description": "d2 + SPRIT creatures lungs fill with sea water. They suffocate for d4 rounds, losing d4 HP each round."
+      },
+      {
+        "name": "Light of a thousand Stars",
+        "description": "30' of light radiates from an object for 2d12 hours. It cannot be extinguished. All attacks are -4 DR to hit/+4 to defend."
+      },
+      {
+        "name": "Return from the Locker",
+        "description": "A recently killed creature returns to life with 1 HP, their lungs expel black ichor and bilge water."
+      },
+      {
+        "name": "Mind Manacles",
+        "description": "One creature you can see must obey your commands for d2 + SPIRIT rounds."
+      },
+      {
+        "name": "Mists of Confusion",
+        "description": "d4 + SPIRIT creatures each roll for a new reaction (pg. 31)."
+      },
+      {
+        "name": "Divination",
+        "description": "Ask the spirits or gods 3 yes or no questions."
+      },
+      {
+        "name": "Phantasmal Fauna",
+        "description": "You summon a ghostly hound or shark. It obeys your commands. It dissipates at sunset. HP 5, Morale - Ghostly Form -d2 Bite d6."
+      },
+      {
+        "name": "Release the Kraken",
+        "description": "The Kraken appears in nearby waters."
+      },
+      {
+        "name": "Reopen the Grave",
+        "description": "You summon d2 + SPIRIT zombies or skeletons. They are under your control."
+      },
+      {
+        "name": "Mermaid's Kiss",
+        "description": "A creature gains +1 to STRENGTH, AGILITY, and TOUGHNESS for d4 days."
+      },
+      {
+        "name": "Spiritual Ward",
+        "description": "One creature gains -d4 protection for d2 days. Works in addition to armor."
+      },
+      {
+        "name": "Summon the Ferryman",
+        "description": "A human of your choice loses 3d8 HP. If you fail, you or an ally loses the HP instead (don't roll a Mishap)."
+      },
+      {
+        "name": "The Black Spot",
+        "description": "Name a human you have met. They must test DR12 or die within d8 days."
+      },
+      {
+        "name": "Weathercraft",
+        "description": "For the next d4 hours, the weather obeys your commands. Change the direction & speed of the wind (all ships get +/- 1 speed) and start or stop rain, fog, or thunderstorms."
+      }
+    ]
+  }
+}

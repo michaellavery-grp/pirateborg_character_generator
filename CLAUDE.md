@@ -1,49 +1,63 @@
 # PIRATE BORG Character Generator - Technical Documentation
 
-**Version**: v0.8.0 "Down Among the Dead"
-**Date**: December 7, 2026
+**Version**: v0.9.0 "Unstuck in Time"
+**Date**: December 8, 2026
 **Development**: Michael Lavery & Claude Code (Anthropic)
 
 ---
 
-## Release v0.8.0 - Technical Details
+## Current Technical Details (v0.9.0)
 
-### Running the tests
-Open `test_abilities.html` in a browser. It loads the real `script.js` (no copied code) and puts a pass/fail summary at the top. `variance_analysis.html` is self-contained (3d6 vs 4d6-drop-lowest statistics).
+### Running the site and the tests
+The pages load their tables from `data/*.json`, which browsers block on `file://` pages. Serve the folder:
+`python3 -m http.server` and open http://localhost:8000 (GitHub Pages serves it as-is).
+`test_abilities.html` loads the real `script.js` and data files and puts a pass/fail summary at the top (142 checks). `variance_analysis.html` is self-contained (3d6 vs 4d6-drop-lowest statistics).
 
-### Generator structure (`script.js`)
-- `rollCharacter(options)` rolls everything and returns the character as data. Options: `useHouseRules`, `useLandlubber`, `forceClass` (class name, used by tests). It never touches the page.
-- `renderCharacter(character)` writes it to the page; `renderAbilities(character)` re-renders abilities and HP (used when a drop-down changes).
-- `generateCharacter()` = read checkboxes → `rollCharacter` → `renderCharacter`. The current character is kept in `currentCharacter`.
+### Data files (`data/`)
+- `names.json`: `first` (`{roll, male, female}`), `middle`, `last` (`{roll, name}`); 2d6 read left to right, 11-66.
+- `classes.json`: `classes` list (see Class fields below).
+- `tables.json` (core), `class_tables.json` (class features, Deep One origins/subclasses), `time_traveler.json` (homebrew): each is `{TABLE_NAME: {die, entries}}`. `loadData()` merges them into `DICE_TABLES`; a table name in two files is an error. Keys starting with `_` (e.g. `_about`) are notes and are skipped.
+- Optional table fields: `source`, `homebrew`, `draft: true` (the test page lists drafts as a reminder).
+
+### Table entries
+- A string, or an object. `rolls: N` covers N faces in a row (sailor is `rolls: 20` = 1-20 on the d100).
+- `subRoll: {die, results}` rolls again (Unfortunate Incident 16; tattoo and wanted poster).
+- `rollOn: "TABLE"` rolls on another table (cheap gear -> PETS, fancy gear -> RELICS / INSTRUMENTS). A background's `item` can be `{rollOn: "INSTRUMENTS"}`.
+- Backgrounds: `genderedName: {male, female}` (cabin boy/girl), `silver` like `"2d6 x 10s"`.
+- `tableFaces()`, `entryForRoll()` and `resolveEntry()` handle these; roll with `rollOnTable('NAME')`.
+
+### Class fields (`classes.json`)
+- `name`, `hp`, `devilsLuck` (dice like `"d8"`), `abilities` (sheet text), `modifiers` (all 5 abilities).
+- `feature: {label, table}`: the class feature roll (label shown on the sheet).
+- `origin: "TABLE"`: rolled first; the entry's `modifiers` replace the class modifiers. Entries may have `abilityChoices`, `extraHp` (e.g. `"d4"`, high-sided under house rules) and `note`. (Deep One: `DEEP_ONE_ORIGINS`.)
+- `subclass: "TABLE"`: rolled for a subclass. Entries may have `note`, `grants: [{label, table}]` (extra feature rolls), and `replaces: {clothing, fancyGear}` (tables used instead of the normal ones). Deep One: Warrior grants a cultural weapon; Shaman grants a spellcasting focus and a pelagic sorcery spell. Time Traveler: each type replaces clothing and fancy gear.
+- `abilityChoices: N`: player picks N *different* abilities for +1 each (drop-downs `abilityBonusSelect1/2`; `chooseBonusAbility()` swaps picks).
+- `rituals: true`: gets an arcane ritual (Zealot, Sorcerer). `homebrew: true`: not from a published book.
+
+### Generator structure (`script.js`, no table data)
+- `loadData()` fetches the JSON files (sets `NAMES`, `CLASSES`, `DICE_TABLES`); the page calls it on load, then generates.
+- `rollCharacter(options)` returns the character as data. Options: `useHouseRules`, `useLandlubber`, `forceClass`. Result includes `origin`, `subclass` and `features` (`[{label, text}]`).
+- `renderCharacter()` / `renderAbilities()` write to the page; `generateCharacter()` = checkboxes -> roll -> render.
+- `tablesUsedBy(charClass)` lists every table a class refers to (the tests check they all exist).
 - The `DOMContentLoaded` handler returns early if there is no `generateBtn`, so test pages can load `script.js`.
-
-### Dice tables
-- Every table rolled with a die is listed in `DICE_TABLES` with its die size; roll with `rollOnTable('NAME')`. The test page checks each table covers exactly its die.
-- `rolls: N` on an entry makes it cover N results in a row (sailor is `rolls: 20` = 1-20 on the d100). `tableFaces()` and `entryForRoll()` handle this.
-- `subRoll: {die, results}` makes an entry roll again (Unfortunate Incident 16 mutineer d2; tattoo and wanted poster d4). `resolveEntry()` handles this.
-- `genderedName: {male, female}` on a background picks the name by gender (cabin boy/girl).
-- `item: "ROLL_INSTRUMENT"` on a background rolls on `INSTRUMENTS` (musician, performer).
-- Class feature tables are in `CLASS_FEATURE_TABLES`, keyed by class name, rolled with the class's `featureDie`.
-
-### Class flags
-- `abilityChoices: N` (class or Deep One origin): player picks N *different* abilities for +1 each. Starts on random picks; the sheet has two drop-downs (`abilityBonusSelect1/2`). `chooseBonusAbility()` swaps picks if the player chooses one already taken. Picks live in `character.bonusAbilities`.
-- `rollsOrigin: true` (Deep One): roll d8 on `DEEP_ONE_ORIGINS`; the origin's `modifiers` replace the class modifiers. Origins may have `abilityChoices`, `extraHp` (e.g. `"d4"`, high-sided under house rules) and `note` (shown on the sheet).
 
 ### Ability and HP calculation
 - `baseAbilities` = cap(-3..+6)(rolled modifier + class/origin modifiers).
 - `getFinalAbilities()` = base + 1 for each pick in `bonusAbilities`, capped again.
 - `getHitPoints()` = max(1, `hpRoll` + `extraHpRoll` + final Toughness).
 
-### Adding a new class
-1. Add it to `CLASSES` (hp, devilsLuck, featureDie, abilities text, modifiers, any flags).
-2. Add its feature table and list it in `CLASS_FEATURE_TABLES`.
-3. Handle any new flag in `rollCharacter()` and show it in `renderCharacter()`.
-4. Any new die table goes in `DICE_TABLES` so the tests check its size.
+### Adding a new class or subclass
+1. Add the class to `data/classes.json`.
+2. Add its tables (feature, origin, subclass, any granted or replacement tables) to a file in `data/`, each with `die` and exactly that many faces of `entries`. A new data file also goes in `TABLE_FILES` in `script.js`.
+3. Only new kinds of rule need code: handle them in `rollCharacter()` and show them in `renderCharacter()`.
+4. Run the tests: table sizes and missing table names are checked automatically.
 
 ---
 
 # Earlier Releases
 
+## Release v0.8.0 - "Down Among the Dead"
+Added The Antiquarian, Deep One (d8 origins) and Unlocked Soul; fixed the dice tables against the book (Backgrounds d100 crash, Unfortunate Incidents, Things of Importance); split the generator into `rollCharacter()` / `renderCharacter()`; the test page started testing the real `script.js`. See the README release notes.
 
 ## Release v0.7.0 - Technical Details
 

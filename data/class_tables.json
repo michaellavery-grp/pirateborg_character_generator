@@ -1,0 +1,255 @@
+{
+  "_about": "Class feature tables, Deep One origins and subclasses. Origin entries replace the class ability modifiers. Subclass entries may have note, grants (extra rolls shown on the sheet) and replaces (tables used instead of the normal clothing / fancyGear rolls). draft: true = homebrew placeholder, replace with the book's text.",
+  "BRUTE_FEATURES": {
+    "die": 6,
+    "entries": [
+      "Brass Anchor, two-handed, d8 (pg. 35)",
+      "Whaling Harpoon, d8 can be thrown w/AGI (pg. 35)",
+      "Meat Cleaver, d4 roll 1 for disease (pg.35)",
+      "Part of a Broken Mast,d8 +d6 for crit (pg. 35)",
+      "Runic Machete, d6 glows when undead nearby (pg. 35)",
+      "Rotten Cargo Net,AGI DR12 to entrap (pg.35)"
+    ]
+  },
+  "RAPSCALLION_FEATURES": {
+    "die": 6,
+    "entries": [
+      "Backstabber,lower attack dr by 2, d2 extra damage (pg. 36-37)",
+      "Burglar,lockpicks, -4 DR to pickpocket, disarm, disable trap (pg. 36-37)",
+      "Skylarker,acrobatic roll AGI DR10 to hit after maneuver (pg. 36-37)",
+      "Sneaky Bastard,sneak attack AGI DR12, auto-crit (pg. 36-37)",
+      "Lucky Devil,when using Devil's Luck draw a card  (pg. 36-37)",
+      "Grog Brewer,brew d4 servings per day of grog poison (pg. 36-37)"
+    ]
+  },
+  "BUCCANEER_FEATURES": {
+    "die": 6,
+    "entries": [
+      "Treasure Hunter, map and trap stuff -3 DR (pg.38)",
+      "Crack Shot, All ranged attacks -2 DR (pg.38)",
+      "Fix Bayonets!, Your musket is equipped with a bayonet(d4).  (pg.38)",
+      "Focused Aim, Attacks vs. enemies already shot this combat are -4 DR (pg.38)",
+      "Buccan Cook, Start w/d8 rations of smoked meat. Eat for d4 HP. Can cook more (pg.38)",
+      "Survivalist, +1 TOUGHNESS, can't be infected, sick, or poisoned +d4 HP (pg.38)"
+    ]
+  },
+  "SWASHBUCKLER_FEATURES": {
+    "die": 6,
+    "entries": [
+      "Ostentatious Fencer, ATK/DEF DR -2 w/cutlass or rapier. Dueling +1 DMG (pg. 41)",
+      "Flintlock Fanatic, use up to three flintlocks per round. Reload takes one action (pg. 41)",
+      "Scurvy Scallywag, -2 DR when attacking an already atacked enemy (pg. 41)",
+      "Inspiring Leader, during combat roll d4, allies may use this value to add or subtract from rolls (pg. 41)",
+      "Knife Knave, start w/two knives, -2 DR to hit, auto-hit on first hit (pg. 41)",
+      "Black Powder Poet, start w/Bombs from bomb table (pg.53) , -2 DR when lobbing bombs (pg. 41)"
+    ]
+  },
+  "ZEALOT_FEATURES": {
+    "die": 10,
+    "entries": [
+      "Heal, d8 HP gain (pg. 42)",
+      "Curse, DR10 SPIRIT check, D8 + SPIRIT DMG to unseen enemy, d10 if wounded already (pg. 42)",
+      "Death Ward, Resurrect on SPIRIT check DR10 (pg. 42)",
+      "Control Weather, SPIRIT check DR10 to change wind direction (pg. 42)",
+      "Blessed Guidance, Add d4 to roll of any player including self (pg. 42)",
+      "Holy Protection, -4 DR on defense for one round, can be used anytime (pg. 42)",
+      "Divine Light, bright light surrounds you for d6 x 10 minutes. Enemies are -2 DR to defend against (pg. 42)",
+      "Silence, for 2d6 x 10 minutes everything within 25' makes no noise (pg. 42)",
+      "Sanctuary, All allies within sight do d4 HP DMG (pg. 42)",
+      "Commune, Ask your deity a Yay or Nay question SPIRIT DR8 (pg. 42)"
+    ]
+  },
+  "SORCERER_FEATURES": {
+    "die": 6,
+    "entries": [
+      "Dead Head, SPIRIT DR12 summon skull that ignores armor and deals 2d4 DMG (pg. 45)",
+      "Spiritual Possession, Random creature possessed by ghost, -2 DR ATK/DEF (pg. 45)",
+      "Protection, Summon spirit to protect ally -d2 armor for one hour (pg. 45)",
+      "Clairvoyance, SPIRIT check DR12 to ask spirit what is in nest room/area (pg. 45)",
+      "Necro-Sleep, SPIRIT check DR12 to sleep creature for d2 rounds (pg. 45)",
+      "Raise the Dead, Make thralls from corpses, 1 thrall at level 1, last until sunrise (pg. 45)"
+    ]
+  },
+  "ANTIQUARIAN_FEATURES": {
+    "die": 6,
+    "entries": [
+      "Theology/Arcana - Gain a spell or prayer from Sorcery (PB45) or Zealot (PB42)",
+      "Philology - Read and Translate ancient texts. Mystical mishap on fail (PB66)",
+      "Athletics - Athletics tests are -4 DR no matter the ability required",
+      "Acquisitions - Treasure takes half the space and sells for double value",
+      "Archaelogy - double any relic rolls or effects. Able to fix broken relics",
+      "Occultism - Devil's Luck +1. Chance of summoning a Coral Shoggoth (DD9)"
+    ]
+  },
+  "DEEP_ONE_FOCUS": {
+    "die": 8,
+    "entries": [
+      "Coral Staff",
+      "Conch or other Seashell",
+      "Barnacle-covered Oar, Anchor or Driftwood",
+      "Giant Pearl or Sea Glass Gemstone",
+      "Cosmic Jellyfish of Fish in a Jar",
+      "Bird (Osprey, Pelican, Gull, Parrot)",
+      "Axolotl, small crab, or fat lobster",
+      "Octopus or Squid"
+    ],
+    "source": "Down Among the Dead pg. 10-11; Deep One Shaman only"
+  },
+  "UNLOCKED_SOUL_FEATURES": {
+    "die": 6,
+    "entries": [
+      "Frozen in Time - Heal d4 or reduce d4 DMG, once per hour",
+      "Wraith Walk - Teleport up to 50' once per hour",
+      "Skeleton's Cant - Once per day speak with the dead (Y/N question twice)",
+      "Visions of Doom - At Dawn roll d20 , swap once for any other roll",
+      "Aqueous Symbiosis - Turn to water for d6 rounds, -4 DR to be seen",
+      "Netherworld Reject - When injured to negative hit points, instead stop at 0"
+    ]
+  },
+  "DEEP_ONE_ORIGINS": {
+    "die": 8,
+    "source": "Down Among the Dead pg. 10-11",
+    "entries": [
+      {
+        "name": "Hybrid - human/deep one offspring (land-based)",
+        "modifiers": {
+          "strength": 0,
+          "agility": 0,
+          "presence": 0,
+          "toughness": 0,
+          "spirit": 0
+        },
+        "abilityChoices": 2
+      },
+      {
+        "name": "Lentic - still freshwater",
+        "modifiers": {
+          "strength": 0,
+          "agility": 1,
+          "presence": 0,
+          "toughness": 1,
+          "spirit": 0
+        }
+      },
+      {
+        "name": "Lotic - moving freshwater",
+        "modifiers": {
+          "strength": 0,
+          "agility": 1,
+          "presence": 1,
+          "toughness": 0,
+          "spirit": 0
+        }
+      },
+      {
+        "name": "Neritic - coastal saltwater",
+        "modifiers": {
+          "strength": 1,
+          "agility": 0,
+          "presence": 1,
+          "toughness": 0,
+          "spirit": 0
+        }
+      },
+      {
+        "name": "Photic - sunlit open ocean",
+        "modifiers": {
+          "strength": 1,
+          "agility": 1,
+          "presence": 0,
+          "toughness": 0,
+          "spirit": 0
+        }
+      },
+      {
+        "name": "Bathyal - no sunlight",
+        "modifiers": {
+          "strength": 1,
+          "agility": 0,
+          "presence": 0,
+          "toughness": 1,
+          "spirit": 0
+        }
+      },
+      {
+        "name": "Abyssal - no sunlight, ocean floor",
+        "modifiers": {
+          "strength": 0,
+          "agility": 0,
+          "presence": 0,
+          "toughness": 1,
+          "spirit": 0
+        },
+        "note": "Lure as a light source and can see in the dark. +2 DR in sunlight."
+      },
+      {
+        "name": "Ancient - otherworldly Elder God descendant",
+        "modifiers": {
+          "strength": 0,
+          "agility": 0,
+          "presence": 0,
+          "toughness": 0,
+          "spirit": 2
+        },
+        "extraHp": "d4",
+        "note": "You are huge. Defense rolls +1. Start with d4 extra HP."
+      }
+    ]
+  },
+  "DEEP_ONE_SUBCLASSES": {
+    "die": 2,
+    "homebrew": true,
+    "entries": [
+      {
+        "name": "Warrior",
+        "note": "A fighter of the deep. No spellcasting focus.",
+        "grants": [
+          {
+            "label": "Cultural Weapon",
+            "table": "DEEP_ONE_CULTURAL_WEAPONS"
+          }
+        ]
+      },
+      {
+        "name": "Shaman",
+        "note": "A spellcaster of the deep. Pelagic Sorcery: test Spirit DR12 to cast. You may cast spells d2 + Spirit times a day. Crits and fumbles are resolved by the GM.",
+        "grants": [
+          {
+            "label": "Spellcasting Focus",
+            "table": "DEEP_ONE_FOCUS"
+          },
+          {
+            "label": "Pelagic Sorcery",
+            "table": "PELAGIC_SORCERY"
+          }
+        ]
+      }
+    ]
+  },
+  "DEEP_ONE_CULTURAL_WEAPONS": {
+    "die": 8,
+    "source": "Deep One Warrior only",
+    "entries": [
+      "Coral long knife",
+      "Swordfish cutlass",
+      "Sawfish machete",
+      "Sea urchin flail",
+      "Narwhal tusk spear",
+      "Ancestral trident",
+      "Driftwood with stingray spikes",
+      "Sharpened teeth and claws"
+    ]
+  },
+  "PELAGIC_SORCERY": {
+    "die": 6,
+    "source": "Deep One Shaman only",
+    "entries": [
+      "Hydromancy - Create or destroy 15 gallons of fresh or salt water, or 30 cubic feet of fog.",
+      "Call Lightning - One creature loses d6 HP. Ignores armor, and deals x2 if armor is metal.",
+      "Summon Coastal Animals - d6 crabs, birds, eels, or similar critters appear. They each deal 1 DMG (ignore armor) to a nearby target or targets, then flee.",
+      "Abyssal Madness - One living human tests Morale (or Spirit DR12). If they fail, they go insane for d2 + Spirit rounds.",
+      "Alter Temperature - Raise or lower the temperature of a nearby area by d12 x 10 degrees Fahrenheit. Lasts for d2 + Spirit rounds.",
+      "Weathercharm - For the next d2 + Spirit rounds, the weather obeys your commands. Change the direction and speed of winds. All ships get +- speed."
+    ]
+  }
+}

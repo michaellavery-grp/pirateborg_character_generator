@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>Pirate Borg - Class Modifier & Ability Score Test</title>
     <style>
         body {
@@ -61,7 +62,7 @@
 </head>
 <body>
     <h1>⚓ PIRATE BORG - GENERATOR TEST ⚓</h1>
-    <p>Tests the real generator code in script.js: dice table sizes, class modifiers, new class rules, HP, house rules and distributions</p>
+    <p>Tests the real generator code in script.js with the real data/*.json files: dice table sizes, class modifiers, new class rules, HP, house rules and distributions</p>
 
     <div id="results"></div>
 
@@ -69,6 +70,17 @@
     <script src="script.js"></script>
 
     <script>
+    // Tests run once the data files (data/*.json) have loaded
+    loadData().then(runTests).catch(error => {
+        document.getElementById('results').innerHTML =
+            `<div class="stats-box"><h2>📊 Test Summary</h2><p class="warning">⚠ Could not load the game data: ${error.message}</p>` +
+            (location.protocol === 'file:' ? `<p>Browsers block data files on file:// pages. Run <code>python3 -m http.server</code> in this folder and open http://localhost:8000/test_abilities.html</p>` : '') +
+            `</div>`;
+        console.error(error);
+    });
+
+    function runTests() {
+        const DEEP_ONE_ORIGINS = DICE_TABLES.DEEP_ONE_ORIGINS.entries;
         // ==================== TEST HELPERS ====================
         let html = '';
         let passed = 0;
@@ -111,16 +123,7 @@
 
         const sizeRows = [];
         Object.entries(DICE_TABLES).forEach(([name, t]) => {
-            sizeRows.push({name, die: `d${t.die}`, need: t.die, have: tableFaces(t.table), table: t.table});
-        });
-        CLASSES.forEach(c => {
-            const table = CLASS_FEATURE_TABLES[c.name];
-            sizeRows.push({
-                name: `${c.name} features`,
-                die: c.featureDie,
-                need: parseInt(c.featureDie.substring(1)),
-                have: table ? table.length : 0
-            });
+            sizeRows.push({name, die: `d${t.die}`, need: t.die, have: tableFaces(t.entries), table: t.entries});
         });
 
         let sizeFails = 0;
@@ -153,10 +156,23 @@
         });
         if (sizeFails === 0) check(true, `All ${sizeRows.length} tables match their dice`, '');
 
+        // Every table a class, origin or subclass refers to must exist in the data files
+        const missingTables = [];
+        CLASSES.forEach(c => tablesUsedBy(c).forEach(t => { if (!DICE_TABLES[t]) missingTables.push(`${c.name}: ${t}`); }));
+        Object.entries(DICE_TABLES).forEach(([name, t]) => t.entries.forEach(e => {
+            if (e && e.rollOn && !DICE_TABLES[e.rollOn]) missingTables.push(`${name}: ${e.rollOn}`);
+            if (e && e.item && e.item.rollOn && !DICE_TABLES[e.item.rollOn]) missingTables.push(`${name}: ${e.item.rollOn}`);
+        }));
+        check(missingTables.length === 0, 'Every table referred to in the data exists', `Missing tables: ${missingTables.join(', ')}`);
+
+        // Draft tables still waiting for final text
+        const drafts = Object.entries(DICE_TABLES).filter(([, t]) => t.draft).map(([n]) => n);
+        if (drafts.length) html += `<p class="warning">⚠ NOTE: draft tables (replace with final text): ${drafts.join(', ')}</p>`;
+
         // Names: 2d6 read left-to-right gives 36 results (11-66)
         const allNameRolls = [];
         for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) allNameRolls.push(`${a}${b}`);
-        [['FIRST_NAMES', FIRST_NAMES], ['MIDDLE_NAMES', MIDDLE_NAMES], ['LAST_NAMES', LAST_NAMES]].forEach(([name, table]) => {
+        [['first names', NAMES.first], ['nicknames', NAMES.middle], ['last names', NAMES.last]].forEach(([name, table]) => {
             const missing = allNameRolls.filter(r => !table.find(n => n.roll === r));
             check(missing.length === 0,
                 `${name}: all 36 results (11-66) present`,
@@ -165,7 +181,7 @@
 
         // Sub-rolls inside entries (e.g. Unfortunate Incident 16) need one result per face
         Object.entries(DICE_TABLES).forEach(([name, t]) => {
-            t.table.forEach((e, i) => {
+            t.entries.forEach((e, i) => {
                 if (e && e.subRoll) {
                     check(e.subRoll.results.length === e.subRoll.die,
                         `${name} entry ${i + 1}: d${e.subRoll.die} sub-roll has ${e.subRoll.die} results`,
@@ -230,11 +246,11 @@
             for (let i = 0; i < 3000; i++) {
                 let c;
                 try { c = rollCharacter(); } catch (e) { continue; }
-                if (c.background.item === 'ROLL_INSTRUMENT') {
+                if (c.background.item && c.background.item.rollOn === 'INSTRUMENTS') {
                     musicians++;
-                    if (!INSTRUMENTS.includes(c.backgroundItem)) instrumentBad++;
+                    if (!DICE_TABLES.INSTRUMENTS.entries.includes(c.backgroundItem)) instrumentBad++;
                 }
-                if (typeof c.backgroundItem !== 'string' || c.backgroundItem.startsWith('ROLL_')) instrumentBad++;
+                if (typeof c.backgroundItem !== 'string') instrumentBad++;
             }
             check(musicians > 0 && instrumentBad === 0, `Musician/performer get a rolled instrument (${musicians} seen)`, `${instrumentBad} backgrounds showed an unrolled item`);
         }
@@ -255,8 +271,10 @@
 
         CLASSES.forEach(charClass => {
             html += `<div class="class-section">`;
-            html += `<h2>${charClass.name} (${charClass.hp} HP, ${charClass.devilsLuck} Devil's Luck, ${charClass.featureDie} feature)</h2>`;
-            if (charClass.rollsOrigin) {
+            const featureInfo = charClass.feature ? `, d${DICE_TABLES[charClass.feature.table].die} ${charClass.feature.label.toLowerCase()}` : '';
+            const subclassInfo = charClass.subclass ? `, d${DICE_TABLES[charClass.subclass].die} subclass` : '';
+            html += `<h2>${charClass.name}${charClass.homebrew ? ' (homebrew)' : ''} (${charClass.hp} HP, ${charClass.devilsLuck} Devil's Luck${featureInfo}${subclassInfo})</h2>`;
+            if (charClass.origin) {
                 html += `<p><span class="label">Class Modifiers:</span> from d8 Deep One origin roll</p>`;
             } else {
                 html += `<p><span class="label">Class Modifiers:</span> ${fmtMods(charClass.modifiers)}</p>`;
@@ -266,14 +284,14 @@
             }
 
             html += `<table><tr>
-                <th>#</th>${charClass.rollsOrigin ? '<th>Origin</th>' : ''}
+                <th>#</th>${charClass.origin ? '<th>Origin</th>' : ''}
                 <th>Rolled STR</th><th>Final STR</th>
                 <th>Rolled AGI</th><th>Final AGI</th>
                 <th>Rolled PRE</th><th>Final PRE</th>
                 <th>Rolled TOU</th><th>Final TOU</th>
                 <th>Rolled SPI</th><th>Final SPI</th>
-                ${charClass.abilityChoices || charClass.rollsOrigin ? '<th>+1 To</th>' : ''}
-                <th>HP Roll</th>${charClass.rollsOrigin ? '<th>Extra HP</th>' : ''}<th>Final HP</th>
+                ${charClass.abilityChoices || charClass.origin ? '<th>+1 To</th>' : ''}
+                <th>HP Roll</th>${charClass.origin ? '<th>Extra HP</th>' : ''}<th>Final HP</th>
             </tr>`;
 
             const r = {
@@ -283,7 +301,7 @@
             };
             const hpDie = parseInt(charClass.hp.substring(1));
             const luckDie = parseInt(charClass.devilsLuck.substring(1));
-            const shouldHaveRitual = charClass.name === "Zealot" || charClass.name === "Sorcerer";
+            const shouldHaveRitual = !!charClass.rituals;
             let shown = 0;
 
             for (let i = 0; i < SAMPLES_PER_CLASS; i++) {
@@ -313,21 +331,24 @@
                 r.minHP = Math.min(r.minHP, hp);
                 r.maxHP = Math.max(r.maxHP, hp);
 
-                ['classFeature', 'weapon', 'clothing', 'hat', 'container', 'cheapGear', 'fancyGear',
+                if (!c.features.length && !charClass.subclass) r.undefinedFields.features = (r.undefinedFields.features || 0) + 1;
+                c.features.forEach(f => { if (typeof f.text !== 'string') r.undefinedFields[f.label] = (r.undefinedFields[f.label] || 0) + 1; });
+                if (charClass.subclass && !c.subclass) r.undefinedFields.subclass = (r.undefinedFields.subclass || 0) + 1;
+                ['weapon', 'clothing', 'hat', 'container', 'cheapGear', 'fancyGear',
                  'idiosyncrasy', 'unfortunateIncident', 'thingOfImportance', 'distinctiveFlaw', 'physicalTrademark'].forEach(f => {
                     if (c[f] === undefined) r.undefinedFields[f] = (r.undefinedFields[f] || 0) + 1;
                 });
-                if (charClass.rollsOrigin && !c.origin) r.undefinedFields.origin = (r.undefinedFields.origin || 0) + 1;
+                if (charClass.origin && !c.origin) r.undefinedFields.origin = (r.undefinedFields.origin || 0) + 1;
 
                 if (shown < 20) {
                     shown++;
                     html += `<tr><td>${shown}</td>`;
-                    if (charClass.rollsOrigin) html += `<td>${c.origin ? c.origin.name : 'undefined'}</td>`;
+                    if (charClass.origin) html += `<td>${c.origin ? c.origin.name : 'undefined'}</td>`;
                     ABILITY_KEYS.forEach(k => {
                         html += `<td>${formatModifier(c.rolledAbilities[k])}</td><td>${formatModifier(final[k])}</td>`;
                     });
-                    if (charClass.abilityChoices || charClass.rollsOrigin) html += `<td>${c.bonusAbilities.map(k => k.slice(0, 3).toUpperCase()).join(', ') || '-'}</td>`;
-                    html += `<td>${c.hpRoll}</td>${charClass.rollsOrigin ? `<td>${c.extraHpRoll || '-'}</td>` : ''}<td>${hp}</td></tr>`;
+                    if (charClass.abilityChoices || charClass.origin) html += `<td>${c.bonusAbilities.map(k => k.slice(0, 3).toUpperCase()).join(', ') || '-'}</td>`;
+                    html += `<td>${c.hpRoll}</td>${charClass.origin ? `<td>${c.extraHpRoll || '-'}</td>` : ''}<td>${hp}</td></tr>`;
                 }
             }
             html += `</table>`;
@@ -481,6 +502,90 @@
         check(originModsWrong === 0, 'Deep One abilities use the rolled origin\'s modifiers (plus Hybrid picks)', `${originModsWrong} Deep Ones had modifiers that don't match their origin`);
         html += `</div></div>`;
 
+        // ==================== 3b. SUBCLASSES ====================
+        html += `<div class="class-section">`;
+        html += `<h2>🔱 Subclasses: Deep One Warrior / Shaman and Time Traveler</h2>`;
+        html += `<div class="stats-box">`;
+        {
+            const entriesOf = key => DICE_TABLES[key].entries;
+            const SUB_ROLLS = 3000;
+
+            // Deep One: d2 Warrior or Shaman
+            const counts = {Warrior: 0, Shaman: 0};
+            let warriorBad = 0, shamanBad = 0, otherSub = 0;
+            const weaponsSeen = new Set(), focusSeen = new Set(), spellsSeen = new Set();
+            for (let i = 0; i < SUB_ROLLS; i++) {
+                const c = rollCharacter({forceClass: "Deep One"});
+                const labels = c.features.map(f => f.label).join(' + ');
+                if (!c.subclass || !(c.subclass.name in counts)) { otherSub++; continue; }
+                counts[c.subclass.name]++;
+                if (c.subclass.name === "Warrior") {
+                    if (labels !== "Cultural Weapon" || !entriesOf('DEEP_ONE_CULTURAL_WEAPONS').includes(c.features[0].text)) warriorBad++;
+                    else weaponsSeen.add(c.features[0].text);
+                } else {
+                    if (labels !== "Spellcasting Focus + Pelagic Sorcery"
+                        || !entriesOf('DEEP_ONE_FOCUS').includes(c.features[0].text)
+                        || !entriesOf('PELAGIC_SORCERY').includes(c.features[1].text)) shamanBad++;
+                    else { focusSeen.add(c.features[0].text); spellsSeen.add(c.features[1].text); }
+                }
+            }
+            const warriorPct = counts.Warrior / SUB_ROLLS * 100;
+            html += `<p><span class="label">Deep One subclass (d2, ${SUB_ROLLS} rolls):</span> Warrior ${counts.Warrior}, Shaman ${counts.Shaman}</p>`;
+            check(otherSub === 0, 'Every Deep One is a Warrior or a Shaman', `${otherSub} Deep Ones had no Warrior/Shaman subclass`);
+            check(warriorPct > 45 && warriorPct < 55, 'Warrior and Shaman each come up about half the time (d2)', `Warrior came up ${warriorPct.toFixed(1)}% of the time`);
+            check(warriorBad === 0, 'Warrior gets one cultural weapon and no focus or spell', `${warriorBad} Warriors had the wrong features`);
+            check(weaponsSeen.size === 8, 'All 8 cultural weapons can be rolled', `Only ${weaponsSeen.size} of 8 cultural weapons came up`);
+            check(shamanBad === 0, 'Shaman gets a spellcasting focus and one pelagic sorcery spell', `${shamanBad} Shamans had the wrong features`);
+            check(focusSeen.size === DICE_TABLES.DEEP_ONE_FOCUS.die, `All ${DICE_TABLES.DEEP_ONE_FOCUS.die} spellcasting focuses can be rolled`, `Only ${focusSeen.size} spellcasting focuses came up`);
+            check(spellsSeen.size === DICE_TABLES.PELAGIC_SORCERY.die, `All ${DICE_TABLES.PELAGIC_SORCERY.die} pelagic sorcery spells can be rolled`, `Only ${spellsSeen.size} spells came up`);
+
+            // Warrior cultural weapon list, as given
+            const WARRIOR_WEAPONS = ["Coral long knife", "Swordfish cutlass", "Sawfish machete", "Sea urchin flail",
+                "Narwhal tusk spear", "Ancestral trident", "Driftwood with stingray spikes", "Sharpened teeth and claws"];
+            check(JSON.stringify(entriesOf('DEEP_ONE_CULTURAL_WEAPONS')) === JSON.stringify(WARRIOR_WEAPONS),
+                'Cultural weapon table is the d8 list in order (1 coral long knife ... 8 sharpened teeth and claws)', 'Cultural weapon table does not match the d8 list');
+
+            // Spellcasting focus is Shaman only: no other class or subclass rolls it
+            let focusLeak = 0;
+            CLASSES.filter(c => c.name !== "Deep One").forEach(cls => {
+                for (let i = 0; i < 200; i++) {
+                    const c = rollCharacter({forceClass: cls.name});
+                    if (c.features.some(f => f.label === "Spellcasting Focus")) focusLeak++;
+                }
+            });
+            check(focusLeak === 0, 'Only Deep One Shamans get a spellcasting focus', `${focusLeak} non-Shaman characters got a spellcasting focus`);
+
+            // Time Traveler: d6 type, type's clothing and cosmic gear replace the normal rolls
+            const types = entriesOf('TIME_TRAVELER_TYPES');
+            const typeCounts = new Map(types.map(t => [t.name, 0]));
+            let gearBad = 0, featureBad = 0;
+            for (let i = 0; i < SUB_ROLLS; i++) {
+                const c = rollCharacter({forceClass: "Time Traveler"});
+                typeCounts.set(c.subclass.name, (typeCounts.get(c.subclass.name) || 0) + 1);
+                if (!entriesOf(c.subclass.replaces.clothing).includes(c.clothing)) gearBad++;
+                if (!entriesOf(c.subclass.replaces.fancyGear).includes(c.fancyGear)) gearBad++;
+                if (c.features.length !== 1 || !entriesOf('TIME_TRAVELER_FEATURES').includes(c.features[0].text)) featureBad++;
+            }
+            html += `<table><tr><th>d6</th><th>Traveler Type</th><th>Clothing Table</th><th>Cosmic Gear Table</th><th>Rolls</th></tr>`;
+            types.forEach((t, i) => {
+                html += `<tr><td>${i + 1}</td><td>${t.name}</td><td>${t.replaces.clothing}</td><td>${t.replaces.fancyGear}</td><td>${typeCounts.get(t.name)}</td></tr>`;
+            });
+            html += `</table>`;
+            check(typeCounts.size === 6 && [...typeCounts.values()].every(n => n > 0), 'All 6 traveler types can be rolled', 'Some traveler types never came up');
+            check(gearBad === 0, "Time Travelers' clothing and fancy gear come from their type's own tables", `${gearBad} Time Traveler clothing/gear rolls came from the wrong table`);
+            check(featureBad === 0, 'Time Travelers get one temporal gift', `${featureBad} Time Travelers had the wrong features`);
+
+            // Nobody else gets time traveler gear
+            const ttItems = new Set(types.flatMap(t => [...entriesOf(t.replaces.clothing), ...entriesOf(t.replaces.fancyGear)]));
+            let ttLeak = 0;
+            for (let i = 0; i < 2000; i++) {
+                const c = rollCharacter();
+                if (c.charClass.name !== "Time Traveler" && (ttItems.has(c.clothing) || ttItems.has(c.fancyGear))) ttLeak++;
+            }
+            check(ttLeak === 0, 'Other classes never get time traveler clothing or cosmic gear', `${ttLeak} other characters got time traveler gear`);
+        }
+        html += `</div></div>`;
+
         // ==================== 4. EXTREME HP CASES ====================
         html += `<div class="class-section">`;
         html += `<h2>⚠ Extreme Case Testing</h2>`;
@@ -519,8 +624,8 @@
         html += `<p>Real rollHighSided() with and without house rules (500 samples each)</p>`;
         const dieTypes = [
             {name: "d2", sides: 2, use: "Devil's Luck (most classes)"},
-            {name: "d4", sides: 4, use: "Devil's Luck (Zealot, Sorcerer); HP (Unlocked Soul)"},
-            {name: "d6", sides: 6, use: "HP (Deep One)"},
+            {name: "d4", sides: 4, use: "Devil's Luck (Zealot, Sorcerer, Time Traveler); HP (Unlocked Soul)"},
+            {name: "d6", sides: 6, use: "HP (Deep One, Time Traveler)"},
             {name: "d8", sides: 8, use: "HP (most classes)"},
             {name: "d10", sides: 10, use: "HP (Swashbuckler)"},
             {name: "d12", sides: 12, use: "HP (Brute)"}
@@ -587,6 +692,7 @@
 
         // Summary goes at the top so failures are seen first
         document.getElementById('results').innerHTML = summary + html;
+    }
     </script>
 </body>
 </html>

@@ -1,0 +1,175 @@
+{
+  "_about": "Homebrew Time Traveler class tables. Each traveler type uses its own clothing (d4) and cosmic gear (d4) tables instead of the normal clothing and fancy gear rolls. Numbers are first drafts: edit freely.",
+  "TIME_TRAVELER_FEATURES": {
+    "die": 6,
+    "entries": [
+      "Deja Vu: once per day, reroll any one roll. You've seen how this goes.",
+      "Pocket Paradox: once per day, declare you left a mundane item here last time. It's hidden nearby.",
+      "Temporal Blink: once per day, vanish and reappear at the end of the next round anywhere you could have walked to.",
+      "Future Knowledge: once per session, ask the GM one yes/no question about what happens next.",
+      "Universal Translator: you speak and understand every language, including those of the dead.",
+      "Anachronism: one piece of your cosmic gear works twice as well, but the crew is sure you're a witch."
+    ]
+  },
+  "TIME_TRAVELER_TYPES": {
+    "die": 6,
+    "entries": [
+      {
+        "name": "The Wandering Doctor",
+        "note": "In the style of the Fourth Doctor (Doctor Who, Tom Baker). Endlessly curious; offers sweets at the worst moments.",
+        "replaces": {
+          "clothing": "TT_DOCTOR_CLOTHING",
+          "fancyGear": "TT_DOCTOR_GEAR"
+        }
+      },
+      {
+        "name": "The Accidental Teen",
+        "note": "In the style of Marty McFly (Back to the Future). Skateboards, rock and roll, and a car that isn't here.",
+        "replaces": {
+          "clothing": "TT_TEEN_CLOTHING",
+          "fancyGear": "TT_TEEN_GEAR"
+        }
+      },
+      {
+        "name": "The Victorian Inventor",
+        "note": "In the style of H.G. Wells (The Time Machine). Gentleman scientist, pocket full of notes.",
+        "replaces": {
+          "clothing": "TT_INVENTOR_CLOTHING",
+          "fancyGear": "TT_INVENTOR_GEAR"
+        }
+      },
+      {
+        "name": "The Lost Expedition",
+        "note": "In the style of Land of the Lost. Fell through a portal on a rafting trip; knows dinosaurs are real.",
+        "replaces": {
+          "clothing": "TT_EXPEDITION_CLOTHING",
+          "fancyGear": "TT_EXPEDITION_GEAR"
+        }
+      },
+      {
+        "name": "The Dimension-Hopping Scientist",
+        "note": "In the style of Rick and Morty. Genius, drunk, and dragging a nervous sidekick through every reality.",
+        "replaces": {
+          "clothing": "TT_SCIENTIST_CLOTHING",
+          "fancyGear": "TT_SCIENTIST_GEAR"
+        }
+      },
+      {
+        "name": "The Hitchhiker",
+        "note": "In the style of The Hitchhiker's Guide to the Galaxy. Still in a dressing gown. Don't panic.",
+        "replaces": {
+          "clothing": "TT_HITCHHIKER_CLOTHING",
+          "fancyGear": "TT_HITCHHIKER_GEAR"
+        }
+      }
+    ]
+  },
+  "TT_DOCTOR_CLOTHING": {
+    "die": 4,
+    "entries": [
+      "Impossibly long striped scarf (works as a 30' rope)",
+      "Battered frock coat with too many pockets",
+      "Floppy felt hat and a mop of curls",
+      "Velvet jacket and a loosened cravat"
+    ]
+  },
+  "TT_DOCTOR_GEAR": {
+    "die": 4,
+    "entries": [
+      "Sonic screwdriver: opens any lock; DR10 Spirit test to use it on anything else",
+      "Bag of d6 jelly sweets: offering one gives -2 DR on a Presence test",
+      "Key to a blue box (the box is... somewhere)",
+      "Robot dog in a crate (pet: 4 HP, nose laser d4)"
+    ]
+  },
+  "TT_TEEN_CLOTHING": {
+    "die": 4,
+    "entries": [
+      "Puffy orange vest (floats: -4 DR on swimming tests)",
+      "Denim jacket and self-lacing sneakers",
+      "Checked shirt and stonewashed jeans",
+      "Yellow radiation suit"
+    ]
+  },
+  "TT_TEEN_GEAR": {
+    "die": 4,
+    "entries": [
+      "Hoverboard (useless over water)",
+      "Electric guitar and portable amp: +2 on Presence tests in taverns, deafening",
+      "Almanac of sports results (useless for 300 years)",
+      "Flux capacitor shard: once, d10 lightning damage, then it's dead"
+    ]
+  },
+  "TT_INVENTOR_CLOTHING": {
+    "die": 4,
+    "entries": [
+      "Tweed three-piece suit",
+      "Brass-buttoned waistcoat and watch chain",
+      "Riding goggles and leather gloves",
+      "Smoking jacket singed at the cuffs"
+    ]
+  },
+  "TT_INVENTOR_GEAR": {
+    "die": 4,
+    "entries": [
+      "Brass time machine lever (no machine)",
+      "Folding sextant that also shows the date",
+      "Lantern of strange light: creatures of the deep are -1 to hit you in its glow",
+      "Notebook of future inventions: -2 DR on one Spirit test a day to build something"
+    ]
+  },
+  "TT_EXPEDITION_CLOTHING": {
+    "die": 4,
+    "entries": [
+      "Park ranger uniform, sweat-stained",
+      "Hiking boots and khaki shorts",
+      "Fur wrap from a friendly ape-child",
+      "Rain poncho"
+    ]
+  },
+  "TT_EXPEDITION_GEAR": {
+    "die": 4,
+    "entries": [
+      "Glowing pylon crystal: once a day, roll for a mystical mishap (PB66) and pick the result or the next",
+      "Dinosaur egg (hatches in d6 days)",
+      "Raft paddle and a coil of vine rope",
+      "Lizard-man crossbow, d6, 10 bolts"
+    ]
+  },
+  "TT_SCIENTIST_CLOTHING": {
+    "die": 4,
+    "entries": [
+      "Stained lab coat",
+      "Yellow t-shirt and blue jeans",
+      "Battle-armor undersuit",
+      "Spacesuit, inexplicably clean"
+    ]
+  },
+  "TT_SCIENTIST_GEAR": {
+    "die": 4,
+    "entries": [
+      "Portal gun, d4 charges: opens a door to somewhere nearby (the GM decides where)",
+      "Hip flask of interdimensional spirits: heal d6, then Toughness DR12 or vomit",
+      "Box with a button: once, a helpful blue stranger appears to complete one task, or goes mad trying",
+      "Household device nobody can explain (everyone has one)"
+    ]
+  },
+  "TT_HITCHHIKER_CLOTHING": {
+    "die": 4,
+    "entries": [
+      "Dressing gown and pajamas",
+      "Towel worn as a cloak",
+      "Slippers and a cardigan",
+      "Digital watch (the height of fashion)"
+    ]
+  },
+  "TT_HITCHHIKER_GEAR": {
+    "die": 4,
+    "entries": [
+      "Towel: blanket, sail, flag, sling or weapon (d2)",
+      "Electronic guide marked DON'T PANIC: once a day, ask the GM about a creature, place or drink",
+      "Translating fish in a jar: put it in your ear to understand all languages",
+      "Flask of gargle blaster: one sip heals d8, then Toughness DR14 or unconscious for d4 rounds"
+    ]
+  }
+}
