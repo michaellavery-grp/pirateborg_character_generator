@@ -101,6 +101,25 @@
                         <span class="ability-score" id="spirit">-</span>
                     </div>
                 </div>
+                <!-- Antiquarian (1 pick) and Hybrid Deep One (2 picks): player chooses which abilities get +1 -->
+                <div class="ability-bonus" id="abilityBonusRow" style="display: none;">
+                    <label class="no-print" id="abilityBonusLabel" for="abilityBonusSelect1">+1 TO:</label>
+                    <select class="no-print" id="abilityBonusSelect1">
+                        <option value="strength">Strength</option>
+                        <option value="agility">Agility</option>
+                        <option value="presence">Presence</option>
+                        <option value="toughness">Toughness</option>
+                        <option value="spirit">Spirit</option>
+                    </select>
+                    <select class="no-print" id="abilityBonusSelect2">
+                        <option value="strength">Strength</option>
+                        <option value="agility">Agility</option>
+                        <option value="presence">Presence</option>
+                        <option value="toughness">Toughness</option>
+                        <option value="spirit">Spirit</option>
+                    </select>
+                    <span id="abilityBonusNote"></span>
+                </div>
             </section>
 
             <!-- Hit Points and Stats -->

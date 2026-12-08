@@ -116,6 +116,34 @@ body {
     filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.3));
 }
 
+/* Antiquarian ability bonus picker */
+.ability-bonus {
+    margin-top: 15px;
+    padding: 10px 15px;
+    background: #000;
+    border: 2px solid #d4af37;
+    color: #e0d5c7;
+    text-align: center;
+}
+
+.ability-bonus label {
+    color: #d4af37;
+    letter-spacing: 2px;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.ability-bonus select {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1em;
+    background: #1a1a1a;
+    color: #e0d5c7;
+    border: 2px solid #8b0000;
+    padding: 4px 8px;
+    margin-right: 15px;
+    cursor: pointer;
+}
+
 /* Character Sheet */
 .character-sheet {
     background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);

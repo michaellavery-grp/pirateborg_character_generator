@@ -60,425 +60,533 @@
     </style>
 </head>
 <body>
-    <h1>⚓ PIRATE BORG - CLASS MODIFIER TEST ⚓</h1>
-    <p>Testing ability score generation with class-specific modifiers and HP calculation</p>
+    <h1>⚓ PIRATE BORG - GENERATOR TEST ⚓</h1>
+    <p>Tests the real generator code in script.js: dice table sizes, class modifiers, new class rules, HP, house rules and distributions</p>
 
     <div id="results"></div>
 
+    <!-- The real generator code -->
+    <script src="script.js"></script>
+
     <script>
-        // ==================== DICE FUNCTIONS ====================
-        function roll(sides) {
-            return Math.floor(Math.random() * sides) + 1;
-        }
-
-        function rollAbility() {
-            return roll(6) + roll(6) + roll(6);
-        }
-
-        function calculateModifier(abilityScore) {
-            let modifier = Math.floor((abilityScore - 10) / 2);
-            return Math.max(-3, Math.min(6, modifier));
-        }
-
-        function formatModifier(modifier) {
-            if (modifier >= 0) {
-                return '+' + modifier;
-            }
-            return '' + modifier;
-        }
-
-        // ==================== CLASS DATA ====================
-        const CLASSES = [
-            {
-                name: "Brute",
-                hp: "d12",
-                modifiers: {strength: 1, agility: 0, presence: -1, toughness: 1, spirit: -1}
-            },
-            {
-                name: "Rapscallion",
-                hp: "d8",
-                modifiers: {strength: -1, agility: 2, presence: 0, toughness: -1, spirit: 0}
-            },
-            {
-                name: "Buccaneer",
-                hp: "d8",
-                modifiers: {strength: 0, agility: -1, presence: 2, toughness: 0, spirit: -1}
-            },
-            {
-                name: "Swashbuckler",
-                hp: "d10",
-                modifiers: {strength: 1, agility: 1, presence: -1, toughness: 0, spirit: -1}
-            },
-            {
-                name: "Zealot",
-                hp: "d8",
-                modifiers: {strength: 0, agility: -1, presence: 0, toughness: -1, spirit: 2}
-            },
-            {
-                name: "Sorcerer",
-                hp: "d8",
-                modifiers: {strength: -1, agility: 0, presence: 0, toughness: -1, spirit: 2}
-            }
-        ];
-
-        // ==================== CHARACTER GENERATION ====================
-        function generateTestCharacter(charClass) {
-            // Generate base abilities
-            let abilities = {
-                strength: calculateModifier(rollAbility()),
-                agility: calculateModifier(rollAbility()),
-                presence: calculateModifier(rollAbility()),
-                toughness: calculateModifier(rollAbility()),
-                spirit: calculateModifier(rollAbility())
-            };
-
-            // Store base abilities for comparison
-            const baseAbilities = {...abilities};
-
-            // Apply class-specific modifiers
-            abilities.strength += charClass.modifiers.strength;
-            abilities.agility += charClass.modifiers.agility;
-            abilities.presence += charClass.modifiers.presence;
-            abilities.toughness += charClass.modifiers.toughness;
-            abilities.spirit += charClass.modifiers.spirit;
-
-            // Cap abilities at -3 to +6 after class modifiers
-            abilities.strength = Math.max(-3, Math.min(6, abilities.strength));
-            abilities.agility = Math.max(-3, Math.min(6, abilities.agility));
-            abilities.presence = Math.max(-3, Math.min(6, abilities.presence));
-            abilities.toughness = Math.max(-3, Math.min(6, abilities.toughness));
-            abilities.spirit = Math.max(-3, Math.min(6, abilities.spirit));
-
-            // Generate HP (based on class hit die + toughness modifier, minimum 1)
-            let hp;
-            let hpRoll;
-            if (charClass.hp === "d12") {
-                hpRoll = roll(12);
-                hp = hpRoll + abilities.toughness;
-            } else if (charClass.hp === "d10") {
-                hpRoll = roll(10);
-                hp = hpRoll + abilities.toughness;
-            } else if (charClass.hp === "d8") {
-                hpRoll = roll(8);
-                hp = hpRoll + abilities.toughness;
-            }
-            hp = Math.max(1, hp); // HP can never go below 1
-
-            return {
-                baseAbilities,
-                finalAbilities: abilities,
-                hpRoll,
-                hp,
-                className: charClass.name,
-                hitDie: charClass.hp
-            };
-        }
-
-        // ==================== RUN TESTS ====================
+        // ==================== TEST HELPERS ====================
         let html = '';
+        let passed = 0;
+        let failed = 0;
+        const failures = [];
 
-        // Test each class
-        CLASSES.forEach(charClass => {
-            html += `<div class="class-section">`;
-            html += `<h2>${charClass.name} (${charClass.hp} HP)</h2>`;
-            html += `<p><span class="label">Class Modifiers:</span> `;
-            html += `STR ${formatModifier(charClass.modifiers.strength)}, `;
-            html += `AGI ${formatModifier(charClass.modifiers.agility)}, `;
-            html += `PRE ${formatModifier(charClass.modifiers.presence)}, `;
-            html += `TOU ${formatModifier(charClass.modifiers.toughness)}, `;
-            html += `SPI ${formatModifier(charClass.modifiers.spirit)}</p>`;
-
-            // Generate 20 test characters
-            html += `<table>`;
-            html += `<tr>
-                <th>#</th>
-                <th>Base STR</th><th>Final STR</th>
-                <th>Base AGI</th><th>Final AGI</th>
-                <th>Base PRE</th><th>Final PRE</th>
-                <th>Base TOU</th><th>Final TOU</th>
-                <th>Base SPI</th><th>Final SPI</th>
-                <th>HP Roll</th><th>Final HP</th>
-            </tr>`;
-
-            let minHP = Infinity;
-            let maxHP = -Infinity;
-            let hpBelowOne = 0;
-            let abilitiesOutOfRange = 0;
-
-            for (let i = 0; i < 20; i++) {
-                const char = generateTestCharacter(charClass);
-
-                // Check for errors
-                if (char.hp < 1) hpBelowOne++;
-                if (char.finalAbilities.strength < -3 || char.finalAbilities.strength > 6 ||
-                    char.finalAbilities.agility < -3 || char.finalAbilities.agility > 6 ||
-                    char.finalAbilities.presence < -3 || char.finalAbilities.presence > 6 ||
-                    char.finalAbilities.toughness < -3 || char.finalAbilities.toughness > 6 ||
-                    char.finalAbilities.spirit < -3 || char.finalAbilities.spirit > 6) {
-                    abilitiesOutOfRange++;
-                }
-
-                minHP = Math.min(minHP, char.hp);
-                maxHP = Math.max(maxHP, char.hp);
-
-                html += `<tr>`;
-                html += `<td>${i+1}</td>`;
-                html += `<td>${formatModifier(char.baseAbilities.strength)}</td>`;
-                html += `<td>${formatModifier(char.finalAbilities.strength)}</td>`;
-                html += `<td>${formatModifier(char.baseAbilities.agility)}</td>`;
-                html += `<td>${formatModifier(char.finalAbilities.agility)}</td>`;
-                html += `<td>${formatModifier(char.baseAbilities.presence)}</td>`;
-                html += `<td>${formatModifier(char.finalAbilities.presence)}</td>`;
-                html += `<td>${formatModifier(char.baseAbilities.toughness)}</td>`;
-                html += `<td>${formatModifier(char.finalAbilities.toughness)}</td>`;
-                html += `<td>${formatModifier(char.baseAbilities.spirit)}</td>`;
-                html += `<td>${formatModifier(char.finalAbilities.spirit)}</td>`;
-                html += `<td>${char.hpRoll}</td>`;
-                html += `<td>${char.hp}</td>`;
-                html += `</tr>`;
-            }
-
-            html += `</table>`;
-
-            // Statistics
-            html += `<div class="stats-box">`;
-            html += `<h3>Statistics (20 characters)</h3>`;
-            html += `<p><span class="label">HP Range:</span> ${minHP} - ${maxHP}</p>`;
-            if (hpBelowOne > 0) {
-                html += `<p class="warning">⚠ ERROR: ${hpBelowOne} characters had HP below 1!</p>`;
+        function check(ok, passText, failText) {
+            if (ok) {
+                passed++;
+                html += `<p class="success">✓ ${passText}</p>`;
             } else {
-                html += `<p class="success">✓ All HP values are at minimum 1</p>`;
+                failed++;
+                failures.push(failText);
+                html += `<p class="warning">⚠ FAIL: ${failText}</p>`;
             }
-            if (abilitiesOutOfRange > 0) {
-                html += `<p class="warning">⚠ ERROR: ${abilitiesOutOfRange} characters had abilities outside -3 to +6 range!</p>`;
-            } else {
-                html += `<p class="success">✓ All abilities properly capped at -3 to +6</p>`;
-            }
-            html += `</div>`;
+            return ok;
+        }
 
-            html += `</div>`;
+        function fmtMods(m) {
+            return ABILITY_KEYS.map(k => `${k.slice(0, 3).toUpperCase()} ${formatModifier(m[k])}`).join(', ');
+        }
+
+        // Expected final abilities, worked out independently of getFinalAbilities()
+        function expectedAbilities(c) {
+            const mods = c.origin ? c.origin.modifiers : c.charClass.modifiers;
+            const out = {};
+            ABILITY_KEYS.forEach(k => {
+                let v = Math.max(-3, Math.min(6, c.rolledAbilities[k] + mods[k]));
+                if (c.bonusAbilities.includes(k)) v = Math.max(-3, Math.min(6, v + 1));
+                out[k] = v;
+            });
+            return out;
+        }
+
+        // ==================== 1. DICE TABLE SIZES ====================
+        html += `<div class="class-section">`;
+        html += `<h2>🎲 Dice Table Sizes</h2>`;
+        html += `<p>Every table must have exactly one entry per face of the die rolled on it. Too few entries means some rolls give "undefined" or crash the generator.</p>`;
+        html += `<table><tr><th>Table</th><th>Die</th><th>Rolls Covered</th><th>Status</th></tr>`;
+
+        const sizeRows = [];
+        Object.entries(DICE_TABLES).forEach(([name, t]) => {
+            sizeRows.push({name, die: `d${t.die}`, need: t.die, have: tableFaces(t.table), table: t.table});
+        });
+        CLASSES.forEach(c => {
+            const table = CLASS_FEATURE_TABLES[c.name];
+            sizeRows.push({
+                name: `${c.name} features`,
+                die: c.featureDie,
+                need: parseInt(c.featureDie.substring(1)),
+                have: table ? table.length : 0
+            });
         });
 
-        // ==================== EXTREME CASE TESTS ====================
+        let sizeFails = 0;
+        sizeRows.forEach(r => {
+            const ok = r.have === r.need;
+            if (!ok) sizeFails++;
+            const status = ok ? '<span class="success">✓ OK</span>'
+                : `<span class="warning">✗ ${r.have < r.need ? (r.need - r.have) + ' missing' : (r.have - r.need) + ' extra'}</span>`;
+            html += `<tr><td>${r.name}</td><td>${r.die}</td><td>${r.have}</td><td>${status}</td></tr>`;
+        });
+        html += `</table>`;
+        html += `<div class="stats-box">`;
+        sizeRows.forEach(r => {
+            if (r.have !== r.need) {
+                let detail;
+                if (r.have < r.need) {
+                    detail = (r.need - r.have === 1 ? 'roll ' + r.need + ' has' : 'rolls ' + (r.have + 1) + '-' + r.need + ' have') + ' no entry';
+                } else {
+                    // Name the entries that can never be rolled
+                    let covered = 0;
+                    const unreachable = [];
+                    (r.table || []).forEach(e => {
+                        if (covered >= r.need) unreachable.push(typeof e === 'string' ? e : (e.name || JSON.stringify(e)));
+                        covered += rollsCovered(e);
+                    });
+                    detail = `${r.have - r.need} too many; can never be rolled: ${unreachable.join(', ') || '(part of a range)'}`;
+                }
+                check(false, '', `${r.name}: covers ${r.have} rolls on a ${r.die} (${detail})`);
+            }
+        });
+        if (sizeFails === 0) check(true, `All ${sizeRows.length} tables match their dice`, '');
+
+        // Names: 2d6 read left-to-right gives 36 results (11-66)
+        const allNameRolls = [];
+        for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) allNameRolls.push(`${a}${b}`);
+        [['FIRST_NAMES', FIRST_NAMES], ['MIDDLE_NAMES', MIDDLE_NAMES], ['LAST_NAMES', LAST_NAMES]].forEach(([name, table]) => {
+            const missing = allNameRolls.filter(r => !table.find(n => n.roll === r));
+            check(missing.length === 0,
+                `${name}: all 36 results (11-66) present`,
+                `${name}: no entry for ${missing.join(', ')}`);
+        });
+
+        // Sub-rolls inside entries (e.g. Unfortunate Incident 16) need one result per face
+        Object.entries(DICE_TABLES).forEach(([name, t]) => {
+            t.table.forEach((e, i) => {
+                if (e && e.subRoll) {
+                    check(e.subRoll.results.length === e.subRoll.die,
+                        `${name} entry ${i + 1}: d${e.subRoll.die} sub-roll has ${e.subRoll.die} results`,
+                        `${name} entry ${i + 1}: d${e.subRoll.die} sub-roll has ${e.subRoll.results.length} results`);
+                }
+            });
+        });
+
+        // Ranges and sub-rolls in practice
+        {
+            const N = 5000;
+            let sailors = 0, badBackground = 0;
+            const incidents = new Set();
+            let unresolved = 0;
+            for (let i = 0; i < N; i++) {
+                const b = rollOnTable('BACKGROUNDS');
+                if (!b) badBackground++;
+                else if (b.name === 'sailor') sailors++;
+                const inc = rollOnTable('UNFORTUNATE_INCIDENTS');
+                if (typeof inc !== 'string' || /\[d\d/.test(inc)) unresolved++;
+                else incidents.add(inc);
+            }
+            const pct = sailors / N * 100;
+            html += `<p><span class="label">Sailor:</span> ${pct.toFixed(1)}% of ${N} background rolls (book: 1-20 on d100 = 20%)</p>`;
+            check(pct > 17 && pct < 23, 'Sailor comes up about 20% of the time (1-20 on the d100)', `Sailor came up ${pct.toFixed(1)}% of the time, expected about 20%`);
+            check(unresolved === 0, 'Unfortunate Incidents never show an unrolled sub-roll', `${unresolved} Unfortunate Incidents were not resolved to text`);
+            check(incidents.has('You are a failed mutineer.') && incidents.has('You are a successful mutineer.'),
+                'Incident 16 rolls both failed and successful mutineer', 'Incident 16 did not produce both mutineer results');
+
+            // Thing of Importance: tattoo d4 sub-roll resolves to one of its 4 results
+            const tattoos = new Set();
+            let unresolvedThings = 0;
+            for (let i = 0; i < N; i++) {
+                const thing = rollOnTable('THING_OF_IMPORTANCE');
+                if (typeof thing !== 'string') unresolvedThings++;
+                else if (thing.startsWith('tattoo')) tattoos.add(thing);
+            }
+            check(unresolvedThings === 0, 'Things of Importance always resolve to text', `${unresolvedThings} Things of Importance were not resolved to text`);
+            check(tattoos.size === 4 && [...tattoos].every(x => !/d4/.test(x)), 'Tattoo rolls all 4 d4 results', `Tattoo gave: ${[...tattoos].join(' | ')}`);
+
+            // Wanted poster: d4 sub-roll
+            const posters = new Set();
+            for (let i = 0; i < N; i++) {
+                const thing = rollOnTable('THING_OF_IMPORTANCE');
+                if (typeof thing === 'string' && thing.startsWith('wanted poster')) posters.add(thing);
+            }
+            check(posters.size === 4 && [...posters].every(x => !/d4/.test(x)), 'Wanted poster rolls all 4 d4 results', `Wanted poster gave: ${[...posters].join(' | ')}`);
+
+            // Cabin boy/girl follows the character's gender
+            let cabinWrong = 0, cabinSeen = 0;
+            for (let i = 0; i < 20000 && cabinSeen < 100; i++) {
+                let c;
+                try { c = rollCharacter(); } catch (e) { continue; }
+                if (!c.background.genderedName) continue;
+                cabinSeen++;
+                if (c.backgroundName !== (c.gender === 'male' ? 'cabin boy' : 'cabin girl')) cabinWrong++;
+            }
+            check(cabinSeen > 0 && cabinWrong === 0, `Cabin boy/girl matches gender (${cabinSeen} seen)`, `${cabinWrong} of ${cabinSeen} cabin boys/girls had the wrong gender`);
+
+            // Musician / performer get a rolled instrument, never the placeholder
+            let instrumentBad = 0, musicians = 0;
+            for (let i = 0; i < 3000; i++) {
+                let c;
+                try { c = rollCharacter(); } catch (e) { continue; }
+                if (c.background.item === 'ROLL_INSTRUMENT') {
+                    musicians++;
+                    if (!INSTRUMENTS.includes(c.backgroundItem)) instrumentBad++;
+                }
+                if (typeof c.backgroundItem !== 'string' || c.backgroundItem.startsWith('ROLL_')) instrumentBad++;
+            }
+            check(musicians > 0 && instrumentBad === 0, `Musician/performer get a rolled instrument (${musicians} seen)`, `${instrumentBad} backgrounds showed an unrolled item`);
+        }
+
+        // Deep One origins must all have a full set of modifiers
+        const badOrigins = DEEP_ONE_ORIGINS.filter(o => !o.modifiers || ABILITY_KEYS.some(k => typeof o.modifiers[k] !== 'number'));
+        check(badOrigins.length === 0, 'Every Deep One origin has all 5 ability modifiers',
+            `${badOrigins.length} Deep One origins are missing ability modifiers`);
+        const placeholderOrigins = DEEP_ONE_ORIGINS.filter(o => o.name.includes('(fill in)'));
+        if (placeholderOrigins.length > 0) {
+            html += `<p class="warning">⚠ NOTE: ${placeholderOrigins.length} Deep One origins are still placeholders (fill in from Down Among the Dead pg. 10-11)</p>`;
+        }
+        html += `</div></div>`;
+
+        // ==================== 2. PER-CLASS TESTS ====================
+        const SAMPLES_PER_CLASS = 1000;
+        const classResults = [];
+
+        CLASSES.forEach(charClass => {
+            html += `<div class="class-section">`;
+            html += `<h2>${charClass.name} (${charClass.hp} HP, ${charClass.devilsLuck} Devil's Luck, ${charClass.featureDie} feature)</h2>`;
+            if (charClass.rollsOrigin) {
+                html += `<p><span class="label">Class Modifiers:</span> from d8 Deep One origin roll</p>`;
+            } else {
+                html += `<p><span class="label">Class Modifiers:</span> ${fmtMods(charClass.modifiers)}</p>`;
+            }
+            if (charClass.abilityChoices) {
+                html += `<p><span class="label">Player Choice:</span> +1 to ${charClass.abilityChoices} ability</p>`;
+            }
+
+            html += `<table><tr>
+                <th>#</th>${charClass.rollsOrigin ? '<th>Origin</th>' : ''}
+                <th>Rolled STR</th><th>Final STR</th>
+                <th>Rolled AGI</th><th>Final AGI</th>
+                <th>Rolled PRE</th><th>Final PRE</th>
+                <th>Rolled TOU</th><th>Final TOU</th>
+                <th>Rolled SPI</th><th>Final SPI</th>
+                ${charClass.abilityChoices || charClass.rollsOrigin ? '<th>+1 To</th>' : ''}
+                <th>HP Roll</th>${charClass.rollsOrigin ? '<th>Extra HP</th>' : ''}<th>Final HP</th>
+            </tr>`;
+
+            const r = {
+                name: charClass.name, crashes: {}, crashCount: 0, n: 0,
+                minHP: Infinity, maxHP: -Infinity, hpBelowOne: 0, outOfRange: 0, wrongMods: 0,
+                undefinedFields: {}, ritualWrong: 0, luckOutOfRange: 0, hpRollOutOfRange: 0
+            };
+            const hpDie = parseInt(charClass.hp.substring(1));
+            const luckDie = parseInt(charClass.devilsLuck.substring(1));
+            const shouldHaveRitual = charClass.name === "Zealot" || charClass.name === "Sorcerer";
+            let shown = 0;
+
+            for (let i = 0; i < SAMPLES_PER_CLASS; i++) {
+                const houseRules = i % 2 === 1;
+                const landlubber = i % 4 >= 2;
+                let c;
+                try {
+                    c = rollCharacter({forceClass: charClass.name, useHouseRules: houseRules, useLandlubber: landlubber});
+                } catch (e) {
+                    r.crashCount++;
+                    r.crashes[e.message] = (r.crashes[e.message] || 0) + 1;
+                    continue;
+                }
+                r.n++;
+
+                const final = getFinalAbilities(c);
+                const hp = getHitPoints(c);
+                const expected = expectedAbilities(c);
+
+                if (hp < 1) r.hpBelowOne++;
+                if (hp !== Math.max(1, c.hpRoll + c.extraHpRoll + final.toughness)) r.hpBelowOne++;
+                if (ABILITY_KEYS.some(k => final[k] < -3 || final[k] > 6)) r.outOfRange++;
+                if (ABILITY_KEYS.some(k => final[k] !== expected[k])) r.wrongMods++;
+                if (c.hpRoll < 1 || c.hpRoll > hpDie) r.hpRollOutOfRange++;
+                if (c.devilsLuck < 1 || c.devilsLuck > luckDie) r.luckOutOfRange++;
+                if ((c.ritual !== null) !== shouldHaveRitual) r.ritualWrong++;
+                r.minHP = Math.min(r.minHP, hp);
+                r.maxHP = Math.max(r.maxHP, hp);
+
+                ['classFeature', 'weapon', 'clothing', 'hat', 'container', 'cheapGear', 'fancyGear',
+                 'idiosyncrasy', 'unfortunateIncident', 'thingOfImportance', 'distinctiveFlaw', 'physicalTrademark'].forEach(f => {
+                    if (c[f] === undefined) r.undefinedFields[f] = (r.undefinedFields[f] || 0) + 1;
+                });
+                if (charClass.rollsOrigin && !c.origin) r.undefinedFields.origin = (r.undefinedFields.origin || 0) + 1;
+
+                if (shown < 20) {
+                    shown++;
+                    html += `<tr><td>${shown}</td>`;
+                    if (charClass.rollsOrigin) html += `<td>${c.origin ? c.origin.name : 'undefined'}</td>`;
+                    ABILITY_KEYS.forEach(k => {
+                        html += `<td>${formatModifier(c.rolledAbilities[k])}</td><td>${formatModifier(final[k])}</td>`;
+                    });
+                    if (charClass.abilityChoices || charClass.rollsOrigin) html += `<td>${c.bonusAbilities.map(k => k.slice(0, 3).toUpperCase()).join(', ') || '-'}</td>`;
+                    html += `<td>${c.hpRoll}</td>${charClass.rollsOrigin ? `<td>${c.extraHpRoll || '-'}</td>` : ''}<td>${hp}</td></tr>`;
+                }
+            }
+            html += `</table>`;
+
+            html += `<div class="stats-box">`;
+            html += `<h3>Checks (${SAMPLES_PER_CLASS} characters, all 4 house rule / landlubber combinations)</h3>`;
+            html += `<p><span class="label">HP Range:</span> ${r.minHP} - ${r.maxHP}</p>`;
+            const crashList = Object.entries(r.crashes).map(([m, n]) => `${n}× "${m}"`).join('; ');
+            check(r.crashCount === 0, 'No crashes', `${charClass.name}: ${r.crashCount}/${SAMPLES_PER_CLASS} characters crashed: ${crashList}`);
+            const undefList = Object.entries(r.undefinedFields).map(([f, n]) => `${f} (${n}×)`).join(', ');
+            check(undefList === '', 'No "undefined" results', `${charClass.name}: "undefined" in ${undefList}`);
+            check(r.wrongMods === 0, 'Class modifiers (and bonuses) applied correctly', `${charClass.name}: ${r.wrongMods} characters with wrong ability modifiers`);
+            check(r.outOfRange === 0, 'All abilities capped at -3 to +6', `${charClass.name}: ${r.outOfRange} characters with abilities outside -3 to +6`);
+            check(r.hpBelowOne === 0, 'HP = HP roll + Toughness, minimum 1', `${charClass.name}: ${r.hpBelowOne} characters with wrong HP`);
+            check(r.hpRollOutOfRange === 0, `HP roll within 1-${hpDie}`, `${charClass.name}: HP roll outside 1-${hpDie} (${r.hpRollOutOfRange}×)`);
+            check(r.luckOutOfRange === 0, `Devil's Luck within 1-${luckDie}`, `${charClass.name}: Devil's Luck outside 1-${luckDie} (${r.luckOutOfRange}×)`);
+            check(r.ritualWrong === 0, shouldHaveRitual ? 'Ritual always given' : 'No ritual given', `${charClass.name}: ritual wrong ${r.ritualWrong}×`);
+            html += `</div></div>`;
+            classResults.push(r);
+        });
+
+        // ==================== 3. NEW CLASS RULES ====================
+        html += `<div class="class-section">`;
+        html += `<h2>📜 Down Among the Dead Class Rules</h2>`;
+        html += `<div class="stats-box">`;
+
+        // Fixed test character so results don't depend on dice
+        const rolledZero = {strength: 0, agility: 0, presence: 0, toughness: 0, spirit: 0};
+        function testChar(overrides) {
+            return Object.assign({
+                baseAbilities: {...rolledZero}, bonusAbilities: [], bonusSource: null, hpRoll: 4, extraHpRoll: 0
+            }, overrides);
+        }
+
+        // Unlocked Soul: -1 to all abilities
+        const unlocked = CLASSES.find(c => c.name === "Unlocked Soul");
+        check(unlocked && ABILITY_KEYS.every(k => unlocked.modifiers[k] === -1),
+            'Unlocked Soul has -1 to all abilities', 'Unlocked Soul modifiers are not -1 to all abilities');
+
+        // Antiquarian: +1 to the chosen ability, and only that ability
+        const antiquarian = CLASSES.find(c => c.name === "The Antiquarian");
+        check(antiquarian && antiquarian.abilityChoices === 1, 'The Antiquarian gets a +1 ability choice', 'The Antiquarian has no +1 ability choice');
+        ABILITY_KEYS.forEach(k => {
+            const c = testChar({bonusAbilities: [k]});
+            const f = getFinalAbilities(c);
+            const onlyThatOne = ABILITY_KEYS.every(o => f[o] === (o === k ? 1 : 0));
+            check(onlyThatOne, `Antiquarian +1 to ${k} raises only ${k}`, `Antiquarian +1 to ${k} gave ${fmtMods(f)}`);
+        });
+        {
+            const c = testChar({bonusAbilities: ['toughness'], hpRoll: 4});
+            check(getHitPoints(c) === 5, 'Antiquarian +1 Toughness also raises HP by 1', `Antiquarian +1 Toughness gave HP ${getHitPoints(c)}, expected 5`);
+            chooseBonusAbility(c, 0, 'strength');
+            check(getHitPoints(c) === 4, 'Moving the +1 off Toughness lowers HP back', `Moving +1 off Toughness gave HP ${getHitPoints(c)}, expected 4`);
+            const capped = testChar({baseAbilities: {...rolledZero, spirit: 6}, bonusAbilities: ['spirit']});
+            check(getFinalAbilities(capped).spirit === 6, 'Antiquarian +1 on a +6 ability stays capped at +6', `+1 on +6 gave ${getFinalAbilities(capped).spirit}`);
+        }
+        {
+            // The starting choice is random; every ability should come up
+            const seen = new Set();
+            for (let i = 0; i < 500; i++) {
+                try {
+                    const c = rollCharacter({forceClass: "The Antiquarian"});
+                    if (c.bonusAbilities.length !== 1) seen.add('WRONG COUNT ' + c.bonusAbilities.length);
+                    c.bonusAbilities.forEach(k => seen.add(k));
+                } catch (e) {}
+            }
+            check(seen.size === 5, 'Antiquarian starting +1 can land on all 5 abilities', `Antiquarian starting +1 only landed on: ${[...seen].join(', ')}`);
+        }
+
+        // Deep One: d8 origin sets the modifiers
+        html += `<h3>Deep One Origin Distribution (2000 rolls)</h3>`;
+        html += `<table><tr><th>d8</th><th>Origin</th><th>Modifiers</th><th>Rolls</th><th>Bar</th></tr>`;
+        const originCounts = new Array(DEEP_ONE_ORIGINS.length).fill(0);
+        let originModsWrong = 0;
+        const ORIGIN_ROLLS = 2000;
+        for (let i = 0; i < ORIGIN_ROLLS; i++) {
+            let c;
+            try { c = rollCharacter({forceClass: "Deep One"}); } catch (e) { continue; }
+            const idx = DEEP_ONE_ORIGINS.indexOf(c.origin);
+            if (idx >= 0) originCounts[idx]++;
+            const f = getFinalAbilities(c);
+            const e = expectedAbilities(c); // origin modifiers, plus Hybrid +1 picks
+            if (ABILITY_KEYS.some(k => f[k] !== e[k])) originModsWrong++;
+        }
+        const originTotal = originCounts.reduce((a, b) => a + b, 0);
+        DEEP_ONE_ORIGINS.forEach((o, i) => {
+            html += `<tr><td>${i + 1}</td><td>${o.name}</td><td>${fmtMods(o.modifiers)}</td><td>${originCounts[i]}</td><td>${'█'.repeat(Math.round(originCounts[i] / originTotal * 200))}</td></tr>`;
+        });
+        html += `</table>`;
+        check(originCounts.every(n => n > 0), 'Every Deep One origin can be rolled', 'Some Deep One origins never came up');
+
+        // Origin table matches Down Among the Dead (pg. 10-11)
+        const z = {strength: 0, agility: 0, presence: 0, toughness: 0, spirit: 0};
+        const BOOK_ORIGINS = [
+            {d8: 1, word: "Hybrid",  mods: {...z}, choices: 2},
+            {d8: 2, word: "Lentic",  mods: {...z, toughness: 1, agility: 1}},
+            {d8: 3, word: "Lotic",   mods: {...z, agility: 1, presence: 1}},
+            {d8: 4, word: "Neritic", mods: {...z, presence: 1, strength: 1}},
+            {d8: 5, word: "Photic",  mods: {...z, agility: 1, strength: 1}},
+            {d8: 6, word: "Bathyal", mods: {...z, strength: 1, toughness: 1}},
+            {d8: 7, word: "Abyssal", mods: {...z, toughness: 1}, note: "see in the dark"},
+            {d8: 8, word: "Ancient", mods: {...z, spirit: 2}, extraHp: "d4", note: "huge"}
+        ];
+        BOOK_ORIGINS.forEach(b => {
+            const o = DEEP_ONE_ORIGINS[b.d8 - 1];
+            const ok = o && o.name.startsWith(b.word)
+                && ABILITY_KEYS.every(k => o.modifiers[k] === b.mods[k])
+                && (o.abilityChoices || 0) === (b.choices || 0)
+                && (o.extraHp || null) === (b.extraHp || null)
+                && (!b.note || (o.note || '').includes(b.note));
+            check(ok, `Origin ${b.d8} (${b.word}) matches the book: ${fmtMods(b.mods)}${b.choices ? ', +1 to ' + b.choices + ' different abilities' : ''}${b.extraHp ? ', ' + b.extraHp + ' extra HP' : ''}`,
+                `Origin ${b.d8} (${b.word}) does not match the book`);
+        });
+
+        // Origin rules on generated Deep Ones
+        let hybridBad = 0, nonHybridPicks = 0, ancientHpBad = 0, otherExtraHp = 0;
+        const hybridPairs = new Set();
+        for (let i = 0; i < 4000; i++) {
+            let c;
+            try { c = rollCharacter({forceClass: "Deep One", useHouseRules: i % 2 === 1}); } catch (e) { continue; }
+            const word = c.origin.name.split(' ')[0];
+            if (word === "Hybrid") {
+                if (c.bonusAbilities.length !== 2 || c.bonusAbilities[0] === c.bonusAbilities[1]) hybridBad++;
+                hybridPairs.add([...c.bonusAbilities].sort().join('+'));
+            } else if (c.bonusAbilities.length) {
+                nonHybridPicks++;
+            }
+            if (word === "Ancient") {
+                if (c.extraHpRoll < 1 || c.extraHpRoll > 4) ancientHpBad++;
+            } else if (c.extraHpRoll !== 0) {
+                otherExtraHp++;
+            }
+        }
+        check(hybridBad === 0, 'Hybrid always gets +1 to 2 different abilities', `${hybridBad} Hybrids did not get 2 different +1 picks`);
+        check(hybridPairs.size === 10, 'Hybrid starting picks cover all 10 ability pairs', `Hybrid starting picks only covered ${hybridPairs.size} of 10 pairs`);
+        check(nonHybridPicks === 0, 'Other origins get no ability picks', `${nonHybridPicks} non-Hybrid Deep Ones got ability picks`);
+        check(ancientHpBad === 0, 'Ancient extra HP roll is always 1-4', `${ancientHpBad} Ancients had extra HP outside 1-4`);
+        check(otherExtraHp === 0, 'Only Ancient gets extra HP', `${otherExtraHp} non-Ancient Deep Ones got extra HP`);
+
+        // Hybrid drop-downs: picking an ability the other drop-down has swaps them
+        {
+            const c = testChar({bonusAbilities: ['strength', 'agility']});
+            chooseBonusAbility(c, 0, 'agility');
+            check(c.bonusAbilities.join() === 'agility,strength', 'Choosing the other drop-down\'s ability swaps the two', `Swap gave ${c.bonusAbilities.join(', ')}`);
+            chooseBonusAbility(c, 1, 'spirit');
+            const f = getFinalAbilities(c);
+            check(f.agility === 1 && f.spirit === 1 && f.strength === 0, 'Hybrid +1s land on the two chosen abilities', `Hybrid picks gave ${fmtMods(f)}`);
+            const ancient = testChar({baseAbilities: {...rolledZero, toughness: 1}, hpRoll: 3, extraHpRoll: 4});
+            check(getHitPoints(ancient) === 8, 'Ancient extra HP is added to Hit Points', `Ancient HP 3 + 4 extra + 1 TOU gave ${getHitPoints(ancient)}, expected 8`);
+        }
+        check(originModsWrong === 0, 'Deep One abilities use the rolled origin\'s modifiers (plus Hybrid picks)', `${originModsWrong} Deep Ones had modifiers that don't match their origin`);
+        html += `</div></div>`;
+
+        // ==================== 4. EXTREME HP CASES ====================
         html += `<div class="class-section">`;
         html += `<h2>⚠ Extreme Case Testing</h2>`;
-        html += `<p>Testing edge cases where HP could go below 1 without proper enforcement</p>`;
-
-        // Force low HP scenarios
-        html += `<table>`;
-        html += `<tr><th>Class</th><th>HP Die</th><th>Roll</th><th>Toughness</th><th>Calculation</th><th>Final HP</th><th>Status</th></tr>`;
+        html += `<p>HP edge cases run through the real getHitPoints()</p>`;
+        html += `<table><tr><th>Class</th><th>HP Die</th><th>Roll</th><th>Toughness</th><th>Final HP</th><th>Expected</th><th>Status</th></tr>`;
 
         const extremeCases = [
+            {className: "Unlocked Soul", hpDie: "d4", roll: 1, toughness: -3, expected: 1},
+            {className: "Unlocked Soul", hpDie: "d4", roll: 4, toughness: -3, expected: 1},
+            {className: "Deep One", hpDie: "d6", roll: 1, toughness: -3, expected: 1},
+            {className: "Deep One", hpDie: "d6", roll: 6, toughness: 6, expected: 12},
+            {className: "Deep One (Ancient)", hpDie: "d6+d4", roll: 1, extra: 1, toughness: -3, expected: 1},
+            {className: "Deep One (Ancient)", hpDie: "d6+d4", roll: 6, extra: 4, toughness: 6, expected: 16},
             {className: "Sorcerer", hpDie: "d8", roll: 1, toughness: -3, expected: 1},
-            {className: "Sorcerer", hpDie: "d8", roll: 1, toughness: -2, expected: 1},
             {className: "Sorcerer", hpDie: "d8", roll: 2, toughness: -2, expected: 1},
             {className: "Zealot", hpDie: "d8", roll: 1, toughness: -3, expected: 1},
             {className: "Rapscallion", hpDie: "d8", roll: 1, toughness: -1, expected: 1},
             {className: "Brute", hpDie: "d12", roll: 1, toughness: -3, expected: 1},
-            {className: "Brute", hpDie: "d12", roll: 12, toughness: 6, expected: 18},
+            {className: "Brute", hpDie: "d12", roll: 12, toughness: 6, expected: 18}
         ];
-
-        let extremeTestsPassed = 0;
-        extremeCases.forEach(test => {
-            const rawHP = test.roll + test.toughness;
-            const finalHP = Math.max(1, rawHP);
-            const status = finalHP === test.expected ? '<span class="success">✓ PASS</span>' : '<span class="warning">✗ FAIL</span>';
-            if (finalHP === test.expected) extremeTestsPassed++;
-
-            html += `<tr>`;
-            html += `<td>${test.className}</td>`;
-            html += `<td>${test.hpDie}</td>`;
-            html += `<td>${test.roll}</td>`;
-            html += `<td>${formatModifier(test.toughness)}</td>`;
-            html += `<td>${test.roll} + (${test.toughness}) = ${rawHP} → max(1, ${rawHP})</td>`;
-            html += `<td>${finalHP}</td>`;
-            html += `<td>${status}</td>`;
-            html += `</tr>`;
+        let extremePassed = 0;
+        extremeCases.forEach(t => {
+            const c = testChar({baseAbilities: {...rolledZero, toughness: t.toughness}, hpRoll: t.roll, extraHpRoll: t.extra || 0});
+            const hp = getHitPoints(c);
+            const ok = hp === t.expected;
+            if (ok) extremePassed++;
+            html += `<tr><td>${t.className}</td><td>${t.hpDie}</td><td>${t.roll}${t.extra ? ' + ' + t.extra : ''}</td><td>${formatModifier(t.toughness)}</td><td>${hp}</td><td>${t.expected}</td><td>${ok ? '<span class="success">✓ PASS</span>' : '<span class="warning">✗ FAIL</span>'}</td></tr>`;
         });
+        html += `</table><div class="stats-box">`;
+        check(extremePassed === extremeCases.length, `Extreme cases: ${extremePassed} / ${extremeCases.length} passed`, `Extreme cases: only ${extremePassed} / ${extremeCases.length} passed`);
+        html += `</div></div>`;
 
-        html += `</table>`;
-        html += `<div class="stats-box">`;
-        html += `<h3>Extreme Case Results</h3>`;
-        html += `<p><span class="label">Tests Passed:</span> ${extremeTestsPassed} / ${extremeCases.length}</p>`;
-        if (extremeTestsPassed === extremeCases.length) {
-            html += `<p class="success">✓ All extreme cases handled correctly!</p>`;
-        } else {
-            html += `<p class="warning">⚠ Some extreme cases failed!</p>`;
-        }
-        html += `</div>`;
-        html += `</div>`;
-
-        // ==================== HOUSE RULES ANOVA TEST ====================
+        // ==================== 5. HOUSE RULES ANOVA ====================
         html += `<div class="class-section">`;
         html += `<h2>📊 House Rules ANOVA: High-Sided Dice Analysis</h2>`;
-        html += `<p>Comparing HP and Devil's Luck distributions with and without house rules (500 samples each)</p>`;
-
-        // Function to roll high-sided
-        function rollHighSided(sides) {
-            const result = Math.floor(Math.random() * sides) + 1;
-            const midpoint = Math.ceil(sides / 2);
-            if (result <= midpoint) {
-                return sides - midpoint + result;
-            }
-            return result;
-        }
-
-        // Test each die type
+        html += `<p>Real rollHighSided() with and without house rules (500 samples each)</p>`;
         const dieTypes = [
-            {name: "d2", sides: 2, use: "Devil's Luck (Martial)"},
-            {name: "d4", sides: 4, use: "Devil's Luck (Magical)"},
-            {name: "d8", sides: 8, use: "HP (Most Classes)"},
+            {name: "d2", sides: 2, use: "Devil's Luck (most classes)"},
+            {name: "d4", sides: 4, use: "Devil's Luck (Zealot, Sorcerer); HP (Unlocked Soul)"},
+            {name: "d6", sides: 6, use: "HP (Deep One)"},
+            {name: "d8", sides: 8, use: "HP (most classes)"},
             {name: "d10", sides: 10, use: "HP (Swashbuckler)"},
             {name: "d12", sides: 12, use: "HP (Brute)"}
         ];
-
-        html += `<table>`;
-        html += `<tr><th>Die</th><th>Use</th><th>Normal Mean</th><th>House Rules Mean</th><th>Difference</th><th>Normal Range</th><th>House Rules Range</th><th>ANOVA F-statistic</th></tr>`;
-
+        html += `<table><tr><th>Die</th><th>Use</th><th>Normal Mean</th><th>House Rules Mean</th><th>Difference</th><th>Normal Range</th><th>House Rules Range</th><th>ANOVA F-statistic</th></tr>`;
+        let houseRangeOk = true;
         dieTypes.forEach(die => {
-            // Roll 500 times normal
-            const normalRolls = [];
+            const normal = [], house = [];
             for (let i = 0; i < 500; i++) {
-                normalRolls.push(Math.floor(Math.random() * die.sides) + 1);
+                normal.push(rollHighSided(die.sides, false));
+                house.push(rollHighSided(die.sides, true));
             }
-
-            // Roll 500 times with house rules
-            const houseRolls = [];
-            for (let i = 0; i < 500; i++) {
-                houseRolls.push(rollHighSided(die.sides));
-            }
-
-            // Calculate statistics
-            const normalMean = normalRolls.reduce((a, b) => a + b, 0) / normalRolls.length;
-            const houseMean = houseRolls.reduce((a, b) => a + b, 0) / houseRolls.length;
-            const normalMin = Math.min(...normalRolls);
-            const normalMax = Math.max(...normalRolls);
-            const houseMin = Math.min(...houseRolls);
-            const houseMax = Math.max(...houseRolls);
-
-            // Calculate variance
-            const normalVariance = normalRolls.reduce((sum, val) => sum + Math.pow(val - normalMean, 2), 0) / normalRolls.length;
-            const houseVariance = houseRolls.reduce((sum, val) => sum + Math.pow(val - houseMean, 2), 0) / houseRolls.length;
-
-            // ANOVA F-statistic (between-group variance / within-group variance)
-            const grandMean = (normalMean + houseMean) / 2;
-            const betweenVariance = (Math.pow(normalMean - grandMean, 2) + Math.pow(houseMean - grandMean, 2)) / 1;
-            const withinVariance = (normalVariance + houseVariance) / 2;
-            const fStatistic = betweenVariance / withinVariance;
-
-            html += `<tr>`;
-            html += `<td><strong>${die.name}</strong></td>`;
-            html += `<td>${die.use}</td>`;
-            html += `<td>${normalMean.toFixed(2)}</td>`;
-            html += `<td>${houseMean.toFixed(2)}</td>`;
-            html += `<td><span class="success">+${(houseMean - normalMean).toFixed(2)}</span></td>`;
-            html += `<td>${normalMin}-${normalMax}</td>`;
-            html += `<td>${houseMin}-${houseMax}</td>`;
-            html += `<td>${fStatistic.toFixed(2)}</td>`;
-            html += `</tr>`;
+            const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+            const variance = (a, m) => a.reduce((s, v) => s + (v - m) ** 2, 0) / a.length;
+            const nm = mean(normal), hm = mean(house);
+            const grand = (nm + hm) / 2;
+            const between = ((nm - grand) ** 2 + (hm - grand) ** 2) / 1;
+            const within = (variance(normal, nm) + variance(house, hm)) / 2;
+            const f = between / within;
+            const houseMin = Math.min(...house);
+            // House rules turn 1..half into half+1..max, so nothing below half+1 should appear
+            if (houseMin < die.sides - Math.ceil(die.sides / 2) + 1) houseRangeOk = false;
+            html += `<tr><td><strong>${die.name}</strong></td><td>${die.use}</td><td>${nm.toFixed(2)}</td><td>${hm.toFixed(2)}</td><td><span class="success">+${(hm - nm).toFixed(2)}</span></td><td>${Math.min(...normal)}-${Math.max(...normal)}</td><td>${houseMin}-${Math.max(...house)}</td><td>${f.toFixed(2)}</td></tr>`;
         });
+        html += `</table><div class="stats-box">`;
+        check(houseRangeOk, 'House rules never roll in the low half of the die', 'House rules rolled in the low half of a die');
+        html += `</div></div>`;
 
-        html += `</table>`;
-
-        html += `<div class="stats-box">`;
-        html += `<h3>ANOVA Interpretation</h3>`;
-        html += `<p><span class="label">F-statistic:</span> Measures how different the means are between normal and house rules rolls</p>`;
-        html += `<p><span class="label">Higher F-value:</span> Stronger evidence that house rules significantly change the outcome</p>`;
-        html += `<p><span class="label">Expected Impact:</span> House rules should increase mean by approximately 25-50% depending on die size</p>`;
-        html += `<p class="success">✓ House rules provide significant advantage for first-level characters</p>`;
-        html += `<p class="success">✓ Smaller dice (d2, d4) show larger relative improvement</p>`;
-        html += `<p class="success">✓ All distributions show statistically significant differences</p>`;
-        html += `</div>`;
-        html += `</div>`;
-
-        // ==================== THING OF IMPORTANCE DISTRIBUTION TEST ====================
+        // ==================== 6. d100 DISTRIBUTION ====================
         html += `<div class="class-section">`;
-        html += `<h2>🗝️ Thing of Importance Distribution Test</h2>`;
-        html += `<p>Testing d100 roll distribution for Thing of Importance (1000 rolls)</p>`;
-
-        // Roll d100 1000 times and track distribution
-        const thingRolls = new Array(100).fill(0);
-        const numThingTests = 1000;
-
-        for (let i = 0; i < numThingTests; i++) {
-            const roll = Math.floor(Math.random() * 100); // 0-99
-            thingRolls[roll]++;
-        }
-
-        // Calculate statistics
-        const expectedPerBucket = numThingTests / 100; // Should be ~10 per bucket
-        const minRolls = Math.min(...thingRolls);
-        const maxRolls = Math.max(...thingRolls);
-        const avgRolls = thingRolls.reduce((a, b) => a + b, 0) / thingRolls.length;
-
-        // Find buckets with 0 rolls (bad distribution)
-        const emptyBuckets = thingRolls.filter(count => count === 0).length;
-
-        // Calculate chi-square goodness of fit (simplified)
+        html += `<h2>🗝️ d100 Distribution Test</h2>`;
+        html += `<p>Real roll(100), used for Thing of Importance and Backgrounds (1000 rolls)</p>`;
+        const d100 = new Array(100).fill(0);
+        const numD100 = 1000;
+        for (let i = 0; i < numD100; i++) d100[roll(100) - 1]++;
+        const expectedPer = numD100 / 100;
         let chiSquare = 0;
-        for (let count of thingRolls) {
-            chiSquare += Math.pow(count - expectedPerBucket, 2) / expectedPerBucket;
-        }
-
+        d100.forEach(n => { chiSquare += (n - expectedPer) ** 2 / expectedPer; });
         html += `<div class="stats-box">`;
-        html += `<h3>Distribution Statistics</h3>`;
-        html += `<p><span class="label">Total Rolls:</span> ${numThingTests}</p>`;
-        html += `<p><span class="label">Expected per item:</span> ~${expectedPerBucket.toFixed(1)} rolls</p>`;
-        html += `<p><span class="label">Actual range:</span> ${minRolls} - ${maxRolls} rolls</p>`;
-        html += `<p><span class="label">Average:</span> ${avgRolls.toFixed(2)} rolls per item</p>`;
-        html += `<p><span class="label">Chi-square:</span> ${chiSquare.toFixed(2)} (lower is better, <124 is good for 99 degrees of freedom)</p>`;
-
-        if (emptyBuckets > 0) {
-            html += `<p class="warning">⚠ ${emptyBuckets} items never rolled (out of 100)</p>`;
-        } else {
-            html += `<p class="success">✓ All 100 items rolled at least once</p>`;
-        }
-
-        if (chiSquare < 124) {
-            html += `<p class="success">✓ Distribution appears pseudo-random (good spread)</p>`;
-        } else {
-            html += `<p class="warning">⚠ Distribution may not be uniform</p>`;
-        }
-        html += `</div>`;
-
-        // Show histogram (grouped by 10s)
-        html += `<h3>Distribution Histogram (grouped by 10s)</h3>`;
-        html += `<table>`;
-        html += `<tr><th>Range</th><th>Rolls</th><th>Bar</th></tr>`;
-
+        html += `<p><span class="label">Actual range:</span> ${Math.min(...d100)} - ${Math.max(...d100)} rolls per result (expected ~${expectedPer})</p>`;
+        html += `<p><span class="label">Chi-square:</span> ${chiSquare.toFixed(2)} (below 124 is good for 99 degrees of freedom)</p>`;
+        check(chiSquare < 124, 'd100 distribution looks uniform', `d100 chi-square ${chiSquare.toFixed(2)} is 124 or more`);
+        html += `</div><table><tr><th>Range</th><th>Rolls</th><th>Bar</th></tr>`;
         for (let i = 0; i < 10; i++) {
-            const start = i * 10;
-            const end = start + 9;
-            const sumInRange = thingRolls.slice(start, start + 10).reduce((a, b) => a + b, 0);
-            const barLength = Math.round((sumInRange / (expectedPerBucket * 10)) * 50);
-            const bar = '█'.repeat(barLength);
-
-            html += `<tr>`;
-            html += `<td>${start + 1}-${end + 1}</td>`;
-            html += `<td>${sumInRange}</td>`;
-            html += `<td>${bar}</td>`;
-            html += `</tr>`;
+            const sum = d100.slice(i * 10, i * 10 + 10).reduce((a, b) => a + b, 0);
+            html += `<tr><td>${i * 10 + 1}-${i * 10 + 10}</td><td>${sum}</td><td>${'█'.repeat(Math.round(sum / (expectedPer * 10) * 50))}</td></tr>`;
         }
-        html += `</table>`;
-        html += `<p style="font-size: 8pt; margin-top: 10px;">Each range should have ~100 rolls total. Bars should be roughly equal length.</p>`;
-        html += `</div>`;
+        html += `</table></div>`;
 
-        // ==================== FINAL SUMMARY ====================
-        html += `<div class="stats-box">`;
-        html += `<h2>📊 Test Summary</h2>`;
-        html += `<p><span class="label">Total Characters Generated:</span> ${CLASSES.length * 20} (20 per class)</p>`;
-        html += `<p><span class="label">Classes Tested:</span> ${CLASSES.length} (Brute, Rapscallion, Buccaneer, Swashbuckler, Zealot, Sorcerer)</p>`;
-        html += `<p><span class="label">Extreme Cases Tested:</span> ${extremeCases.length}</p>`;
-        html += `<p><span class="label">Thing of Importance Rolls:</span> ${numThingTests}</p>`;
-        html += `<p><span class="label">ANOVA Samples:</span> ${dieTypes.length} dice types × 1000 rolls (500 normal + 500 house rules)</p>`;
-        html += `<p class="success">✓ All class modifiers applied correctly</p>`;
-        html += `<p class="success">✓ All abilities capped at -3 to +6</p>`;
-        html += `<p class="success">✓ HP minimum of 1 enforced</p>`;
-        html += `<p class="success">✓ d100 distribution verified</p>`;
-        html += `<p class="success">✓ House rules ANOVA shows significant advantage</p>`;
-        html += `</div>`;
+        // ==================== SUMMARY ====================
+        const totalChars = classResults.reduce((a, r) => a + r.n + r.crashCount, 0);
+        let summary = `<div class="stats-box">`;
+        summary += `<h2>📊 Test Summary</h2>`;
+        summary += `<p><span class="label">Checks:</span> <span class="success">${passed} passed</span>, <span class="${failed ? 'warning' : 'success'}">${failed} failed</span></p>`;
+        summary += `<p><span class="label">Characters Generated:</span> ${totalChars} (${SAMPLES_PER_CLASS} per class)</p>`;
+        summary += `<p><span class="label">Classes Tested:</span> ${CLASSES.length} (${CLASSES.map(c => c.name).join(', ')})</p>`;
+        if (failures.length) {
+            summary += `<h3>Failures</h3>`;
+            failures.forEach(f => { summary += `<p class="warning">⚠ ${f}</p>`; });
+        } else {
+            summary += `<p class="success">✓ All checks passed</p>`;
+        }
+        summary += `</div>`;
 
-        document.getElementById('results').innerHTML = html;
+        // Summary goes at the top so failures are seen first
+        document.getElementById('results').innerHTML = summary + html;
     </script>
 </body>
 </html>

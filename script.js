@@ -223,6 +223,35 @@ const CLASSES = [
         featureDie: "d6",
         abilities: "An eldritch occultist, frail and enigmatic. They are conduits for meddlesome natural spirits and devious necromantic entities. (pg. 44)",
         modifiers: {strength: -1, agility: 0, presence: 0, toughness: -1, spirit: 2}
+    },
+
+    {
+        name: "The Antiquarian",
+        hp: "d8",
+        devilsLuck: "d2",
+        featureDie: "d6",
+        abilities: "Down Among the Dead (pg. 8)",
+        modifiers: {strength: 0, agility: 0, presence: 0, toughness: 0, spirit: 0},
+        abilityChoices: 1       // +1 to one ability of the player's choice (drop-down on the sheet)
+    },
+
+    {
+        name: "Deep One",
+        hp: "d6",
+        devilsLuck: "d2",
+        featureDie: "d8",
+        abilities: "Down Among the Dead (pg. 10-11)",
+        modifiers: {strength: 0, agility: 0, presence: 0, toughness: 0, spirit: 0}, // unused: modifiers come from the origin roll
+        rollsOrigin: true       // d8 on DEEP_ONE_ORIGINS sets ability modifiers
+    },
+
+    {
+        name: "Unlocked Soul",
+        hp: "d4",
+        devilsLuck: "d2",
+        featureDie: "d6",
+        abilities: "Down Among the Dead (pg. 12-13)",
+        modifiers: {strength: -1, agility: -1, presence: -1, toughness: -1, spirit: -1}
     }
 ];
 
@@ -290,6 +319,65 @@ const SORCERER_FEATURES = [
     "Raise the Dead, Make thralls from corpses, 1 thrall at level 1, last until sunrise (pg. 45)"
 ];
 
+// Class Features - Antiquarian (6) - Antiquarian skills
+const ANTIQUARIAN_FEATURES = [
+    "Theology/Arcana - Gain a spell or prayer from Sorcery (PB45) or Zealot (PB42)",
+    "Philology - Read and Translate ancient texts. Mystical mishap on fail (PB66)",
+    "Athletics - Athletics tests are -4 DR no matter the ability required",
+    "Acquisitions - Treasure takes half the space and sells for double value",
+    "Archaelogy - double any relic rolls or effects. Able to fix broken relics",
+    "Occultism - Devil's Luck +1. Chance of summoning a Coral Shoggoth (DD9)"
+];
+
+// Class Features - Deep One (d8) - Spellcasting Focus
+const DEEP_ONE_FEATURES = [
+    "Coral Staff",
+    "Conch or other Seashell",
+    "Barnacle-covered Oar, Anchor or Driftwood",
+    "Giant Pearl or Sea Glass Gemstone",
+    "Cosmic Jellyfish of Fish in a Jar",
+    "Bird (Osprey, Pelican, Gull, Parrot)",
+    "Axolotl, small crab, or fat lobster",
+    "Octopus or Squid"
+];
+
+// Deep One Origins (d8) - how deep the Deep One comes from (Down Among the Dead pg. 10-11).
+// Each origin replaces the class ability modifiers.
+//   abilityChoices: number of different abilities the player picks for +1 each (drop-downs on the sheet)
+//   extraHp:        extra HP die rolled at creation and added to HP
+//   note:           rule text shown on the sheet
+const ZERO_MODS = {strength: 0, agility: 0, presence: 0, toughness: 0, spirit: 0};
+const DEEP_ONE_ORIGINS = [
+    {name: "Hybrid - human/deep one offspring (land-based)",
+     modifiers: {...ZERO_MODS}, abilityChoices: 2},
+    {name: "Lentic - still freshwater",
+     modifiers: {...ZERO_MODS, toughness: 1, agility: 1}},
+    {name: "Lotic - moving freshwater",
+     modifiers: {...ZERO_MODS, agility: 1, presence: 1}},
+    {name: "Neritic - coastal saltwater",
+     modifiers: {...ZERO_MODS, presence: 1, strength: 1}},
+    {name: "Photic - sunlit open ocean",
+     modifiers: {...ZERO_MODS, agility: 1, strength: 1}},
+    {name: "Bathyal - no sunlight",
+     modifiers: {...ZERO_MODS, strength: 1, toughness: 1}},
+    {name: "Abyssal - no sunlight, ocean floor",
+     modifiers: {...ZERO_MODS, toughness: 1},
+     note: "Lure as a light source and can see in the dark. +2 DR in sunlight."},
+    {name: "Ancient - otherworldly Elder God descendant",
+     modifiers: {...ZERO_MODS, spirit: 2}, extraHp: "d4",
+     note: "You are huge. Defense rolls +1. Start with d4 extra HP."}
+];
+
+// Class features - Unlocked Soul (d6) - Feature
+const UNLOCKED_SOUL_FEATURES = [
+     "Frozen in Time - Heal d4 or reduce d4 DMG, once per hour",
+     "Wraith Walk - Teleport up to 50' once per hour",
+     "Skeleton's Cant - Once per day speak with the dead (Y/N question twice)",
+     "Visions of Doom - At Dawn roll d20 , swap once for any other roll",
+     "Aqueous Symbiosis - Turn to water for d6 rounds, -4 DR to be seen",
+     "Netherworld Reject - When injured to negative hit points, instead stop at 0"
+];
+
 // d100 Thing of Importance Table
 const THING_OF_IMPORTANCE = [
     "animal pelt",
@@ -354,7 +442,7 @@ const THING_OF_IMPORTANCE = [
     "carved arrowhead",
     "stone tablet inscribed with ancient pictographs or hieroglyphs",
     "perfect cube made of crystal",
-    "tattoo, d4: 1 love, 2 revenge, 3 ancestor, 4 unknown origin",
+    {subRoll: {die: 4, results: ["tattoo: love", "tattoo: revenge", "tattoo: ancestor", "tattoo: unknown origin"]}},  // roll d4
     "bottle of perfumed oil",
     "broken set of manacles",
     "broken compass",
@@ -379,7 +467,7 @@ const THING_OF_IMPORTANCE = [
     "cannonball",
     "deck of cards with d4 cards missing and d6 'extra' cards",
     "garment from someone special",
-    "wanted poster; d4: 1 legend, 2 enemy, 3 loved one, 4 stranger",
+    {subRoll: {die: 4, results: ["wanted poster: legend", "wanted poster: enemy", "wanted poster: loved one", "wanted poster: stranger"]}},  // roll d4
     "fancy wig",
     "letter of political importance",
     "tanned whale skin or jar of blubber",
@@ -389,12 +477,14 @@ const THING_OF_IMPORTANCE = [
     "medallion that might be the top of a staff",
     "talisman shaped like a snake",
     "glass vial of dark blood",
-    "shard of crystal"
+    "shard of crystal",
+    "pipe made of bone",
+    "silver ring"
 ];
 
 // d100 Background Table - Each entry: {name, silver, item/trait}
 const BACKGROUNDS = [
-    {name: "sailor", silver: "2d6 x 10s", item: "a reason to go to sea"},
+    {name: "sailor", silver: "2d6 x 10s", item: "a reason to go to sea", rolls: 20},  // 1-20 on the d100
     {name: "actor", silver: "2d6 x 10s", item: "a play or book"},
     {name: "apothecary", silver: "2d6 x 10s", item: "healing kit"},
     {name: "artist", silver: "2d6 x 10s", item: "art supplies"},
@@ -404,12 +494,12 @@ const BACKGROUNDS = [
     {name: "blacksmith", silver: "2d6 x 10s", item: "a set of files and tools"},
     {name: "bosun", silver: "2d6 x 10s", item: "the trust of the entire crew"},
     {name: "business person", silver: "3d6 x 10s", item: "a profitable past"},
-    {name: "busker", silver: "1d12 x 10s", item: "a small toy or trinket"},
-    {name: "cabin boy/girl", silver: "2d8 x 10s", item: "a spyglass"},
-    {name: "captive", silver: "1d8 x 10s", item: "your freedom"},
-    {name: "former captive", silver: "2d4 x 10s", item: "a keepsake from the island"},
-    {name: "castaway", silver: "1d12 x 10s", item: "a book of recipes"},
-    {name: "chef", silver: "2d6 x 10s", item: "some fine cooking spices"},
+    {name: "cabin boy/girl", silver: "2d8 x 10s", item: "a small toy or trinket",
+     genderedName: {male: "cabin boy", female: "cabin girl"}},  // name follows the character's gender
+    {name: "captain", silver: "2d8 x 10s", item: "a spyglass"},
+    {name: "former captive", silver: "1d8 x 10s", item: "your freedom"},
+    {name: "castaway", silver: "2d4 x 10s", item: "a keepsake from the island"},
+    {name: "chef", silver: "2d6 x 10s", item: "a book of recipes"},
     {name: "cook", silver: "2d6 x 10s", item: "some fine cooking spices"},
     {name: "craftsman", silver: "2d6 x 10s", item: "a set of tools"},
     {name: "criminal", silver: "1d10 x 10s", item: "lock picks or a crowbar"},
@@ -423,7 +513,7 @@ const BACKGROUNDS = [
     {name: "grave robber", silver: "2d6 x 10s", item: "something from a corpse"},
     {name: "guard", silver: "2d6 x 10s", item: "a keen eye for mischief"},
     {name: "gunner", silver: "2d6 x 10s", item: "skill at shooting"},
-    {name: "harlot", silver: "2d8 x 10s", item: "an admirer with syphilis"},
+    {name: "harlot", silver: "2d8 x 10s", item: "an admirer and syphilis"},
     {name: "heretic", silver: "2d4 x 10s", item: "a blasphemous disposition"},
     {name: "homemaker", silver: "2d6 x 10s", item: "a loved one back home"},
     {name: "hunter", silver: "2d4 x 10s", item: "a skinning knife"},
@@ -438,7 +528,7 @@ const BACKGROUNDS = [
     {name: "military", silver: "2d6 x 10s", item: "combat training"},
     {name: "missionary", silver: "2d4 x 10s", item: "a holy symbol and scripture"},
     {name: "monk", silver: "2d6 x 10s", item: "a holy symbol and scripture"},
-    {name: "musician", silver: "2d6 x 10s", item: "[roll on instrument table, pg. 27]"},
+    {name: "musician", silver: "2d6 x 10s", item: "ROLL_INSTRUMENT"},  // roll d10 on INSTRUMENTS (pg. 27)
     {name: "naval deserter", silver: "2d4 x 10s", item: "a price on your head"},
     {name: "navigator", silver: "2d6 x 10s", item: "a compass"},
     {name: "noble", silver: "3d6 x 10s", item: "good manners"},
@@ -446,7 +536,7 @@ const BACKGROUNDS = [
     {name: "nurse", silver: "2d6 x 10s", item: "a medical kit"},
     {name: "officer", silver: "2d8 x 10s", item: "a cutlass and military training"},
     {name: "orphan", silver: "2d4 x 10s", item: "a longing for new parental figures"},
-    {name: "performer", silver: "2d6 x 10s", item: "[roll on instrument table, pg. 27]"},
+    {name: "performer", silver: "2d6 x 10s", item: "ROLL_INSTRUMENT"},  // roll d10 on INSTRUMENTS (pg. 27)
     {name: "philosopher", silver: "2d6 x 10s", item: "a book and a puzzling disposition"},
     {name: "pilot", silver: "2d6 x 10s", item: "a compass"},
     {name: "pirate", silver: "2d6 x 10s", item: "an empty bottle of rum"},
@@ -518,14 +608,15 @@ const UNFORTUNATE_INCIDENTS = [
     "You stole a ship. The owner wants your money or your head, but will settle for both.",
     "You escaped captivity, and will never go back.",
     "A close relative has become your greatest enemy.",
-    "The last two ships you crewed all sank.",
-    "Your last crew was killed by undead. They left you alive on purpose. Political leaders hold your loved one(s) captive.",
+    "The last three ships you crewed all sank.",
+    "Your last crew was killed by undead. They left you alive on purpose.",
+    "Political leaders hold your loved one(s) captive.",
     "An undead spirit you don't like possesses you regularly.",
     "You wronged an infamous pirate lord.",
     "You narrowly escaped a cannibalistic ending, but you didn't escape that smell.",
     "You slaughtered them. Like animals.",
     "You are the mysterious lone survivor of a treasure expedition gone awry.",
-    "[d2] 1: failed mutineer. 2: Successful mutineer.",
+    {subRoll: {die: 2, results: ["You are a failed mutineer.", "You are a successful mutineer."]}},  // 16: roll d2
     "A silent ghost haunts you. It is always watching, but only you can see it.",
     "You deserted the military, but you're sure who knows of it.",
     "You have no memory before a few days ago.",
@@ -756,195 +847,315 @@ const HATS = [
 
 // ==================== CHARACTER GENERATION ====================
 
-function generateCharacter() {
-    // Check if house rules are enabled
-    const useHouseRules = document.getElementById('houseRulesCheckbox')?.checked || false;
-    // Check if landlubber abilities are enabled
-    const useLandlubber = document.getElementById('landlubberCheckbox')?.checked || false;
+// Every table rolled with a die, and the die used. rollOnTable() uses these,
+// and test_abilities.html checks each table has exactly as many entries as its die.
+const DICE_TABLES = {
+    BACKGROUNDS:           {die: 100, table: BACKGROUNDS},
+    THING_OF_IMPORTANCE:   {die: 100, table: THING_OF_IMPORTANCE},
+    WEAPONS:               {die: 10,  table: WEAPONS},
+    CLOTHING:              {die: 10,  table: CLOTHING},
+    HATS:                  {die: 12,  table: HATS},
+    CONTAINERS:            {die: 6,   table: CONTAINERS},
+    CHEAP_GEAR:            {die: 12,  table: CHEAP_GEAR},
+    PETS:                  {die: 10,  table: PETS},
+    FANCY_GEAR:            {die: 12,  table: FANCY_GEAR},
+    RELICS:                {die: 20,  table: RELICS},
+    INSTRUMENTS:           {die: 10,  table: INSTRUMENTS},
+    IDIOSYNCRASIES:        {die: 20,  table: IDIOSYNCRASIES},
+    UNFORTUNATE_INCIDENTS: {die: 20,  table: UNFORTUNATE_INCIDENTS},
+    DEEP_ONE_ORIGINS:      {die: 8,   table: DEEP_ONE_ORIGINS}
+};
 
-    // Generate gender (d2: 1=male, 2=female)
+// Class feature tables, rolled with each class's featureDie
+const CLASS_FEATURE_TABLES = {
+    "Brute": BRUTE_FEATURES,
+    "Rapscallion": RAPSCALLION_FEATURES,
+    "Buccaneer": BUCCANEER_FEATURES,
+    "Swashbuckler": SWASHBUCKLER_FEATURES,
+    "Zealot": ZEALOT_FEATURES,
+    "Sorcerer": SORCERER_FEATURES,
+    "The Antiquarian": ANTIQUARIAN_FEATURES,
+    "Deep One": DEEP_ONE_FEATURES,
+    "Unlocked Soul": UNLOCKED_SOUL_FEATURES
+};
+
+const ABILITY_KEYS = ['strength', 'agility', 'presence', 'toughness', 'spirit'];
+
+// Table entries normally cover one roll each. An entry with `rolls: N` covers N
+// rolls in a row (e.g. sailor is 1-20 on the d100 backgrounds table).
+function rollsCovered(entry) {
+    return (entry && entry.rolls) || 1;
+}
+
+// Number of die results a table covers (should equal its die size)
+function tableFaces(table) {
+    return table.reduce((sum, entry) => sum + rollsCovered(entry), 0);
+}
+
+// The entry for a given die result (1-based), or undefined if the table is too short
+function entryForRoll(table, result) {
+    let last = 0;
+    for (const entry of table) {
+        last += rollsCovered(entry);
+        if (result <= last) return entry;
+    }
+    return undefined;
+}
+
+// An entry with `subRoll: {die, results}` rolls again for its result
+// (e.g. Unfortunate Incident 16: d2 failed or successful mutineer)
+function resolveEntry(entry) {
+    if (entry && entry.subRoll) {
+        return entry.subRoll.results[roll(entry.subRoll.die) - 1];
+    }
+    return entry;
+}
+
+function rollOnTable(key) {
+    const {die, table} = DICE_TABLES[key];
+    return resolveEntry(entryForRoll(table, roll(die)));
+}
+
+function capAbility(value) {
+    return Math.max(-3, Math.min(6, value));
+}
+
+// Picks n different abilities at random (starting values for the choice drop-downs)
+function pickDifferentAbilities(n) {
+    const keys = [...ABILITY_KEYS];
+    const picks = [];
+    for (let i = 0; i < n; i++) {
+        picks.push(keys.splice(roll(keys.length) - 1, 1)[0]);
+    }
+    return picks;
+}
+
+// Final abilities = base abilities (class modifiers already applied and capped)
+// plus +1 for each chosen ability (Antiquarian, Hybrid Deep One), capped again at -3 to +6
+function getFinalAbilities(character) {
+    const final = {...character.baseAbilities};
+    character.bonusAbilities.forEach(key => {
+        final[key] = capAbility(final[key] + 1);
+    });
+    return final;
+}
+
+// HP = hit die roll + any extra HP roll (Ancient Deep One) + final Toughness, minimum 1
+function getHitPoints(character) {
+    return Math.max(1, character.hpRoll + character.extraHpRoll + getFinalAbilities(character).toughness);
+}
+
+// Rolls a complete character and returns it as data (no page changes).
+// options: {useHouseRules, useLandlubber, forceClass}; forceClass is a class name, used by tests
+function rollCharacter(options = {}) {
+    const useHouseRules = options.useHouseRules || false;
+    const useLandlubber = options.useLandlubber || false;
+
+    // Name: gender d2, then 2d6 read left-to-right three times
     const gender = roll(2) === 1 ? "male" : "female";
-
-    // Generate name using 2d6 left-to-right (three times)
     const firstRoll = roll2d6LeftToRight();
     const middleRoll = roll2d6LeftToRight();
     const lastRoll = roll2d6LeftToRight();
-
-    // Find matching entries
-    const firstEntry = FIRST_NAMES.find(n => n.roll === firstRoll);
-    const firstName = firstEntry[gender];
+    const firstName = FIRST_NAMES.find(n => n.roll === firstRoll)[gender];
     const middleName = MIDDLE_NAMES.find(n => n.roll === middleRoll).name;
     const lastName = LAST_NAMES.find(n => n.roll === lastRoll).name;
 
-    // Combine name
-    const fullName = `${firstName} "${middleName}" ${lastName}`;
-    document.getElementById('charName').textContent = fullName;
+    // Class
+    const charClass = options.forceClass
+        ? CLASSES.find(c => c.name === options.forceClass)
+        : CLASSES[Math.floor(Math.random() * CLASSES.length)];
 
-    // Generate class
-    const charClass = CLASSES[Math.floor(Math.random() * CLASSES.length)];
-    document.getElementById('charClass').textContent = charClass.name;
-
-    // Roll class feature
+    // Class feature
     const featureDieSize = parseInt(charClass.featureDie.substring(1));
-    const featureRoll = roll(featureDieSize) - 1; // 0-indexed array
-    let classFeature;
+    const classFeature = CLASS_FEATURE_TABLES[charClass.name][roll(featureDieSize) - 1];
 
-    switch(charClass.name) {
-        case "Brute":
-            classFeature = BRUTE_FEATURES[featureRoll];
-            break;
-        case "Rapscallion":
-            classFeature = RAPSCALLION_FEATURES[featureRoll];
-            break;
-        case "Buccaneer":
-            classFeature = BUCCANEER_FEATURES[featureRoll];
-            break;
-        case "Swashbuckler":
-            classFeature = SWASHBUCKLER_FEATURES[featureRoll];
-            break;
-        case "Zealot":
-            classFeature = ZEALOT_FEATURES[featureRoll];
-            break;
-        case "Sorcerer":
-            classFeature = SORCERER_FEATURES[featureRoll];
-            break;
+    // Ability modifiers: Deep Ones take theirs from a d8 origin roll instead of the class
+    let origin = null;
+    let modifiers = charClass.modifiers;
+    if (charClass.rollsOrigin) {
+        origin = rollOnTable('DEEP_ONE_ORIGINS');
+        modifiers = origin.modifiers;
     }
 
-    // Generate base abilities (3d6 or 4d6 drop lowest, subtract 10, divide by 2, cap at -3 to +6)
+    // Base abilities (3d6, or 4d6 drop lowest), converted to modifiers, plus class modifiers, capped
     const abilityRoller = useLandlubber ? rollAbilityLandlubber : rollAbility;
-    let abilities = {
-        strength: calculateModifier(abilityRoller()),
-        agility: calculateModifier(abilityRoller()),
-        presence: calculateModifier(abilityRoller()),
-        toughness: calculateModifier(abilityRoller()),
-        spirit: calculateModifier(abilityRoller())
+    const rolledAbilities = {};
+    const baseAbilities = {};
+    ABILITY_KEYS.forEach(key => {
+        rolledAbilities[key] = calculateModifier(abilityRoller());
+        baseAbilities[key] = capAbility(rolledAbilities[key] + modifiers[key]);
+    });
+
+    // +1 to abilities of the player's choice: one for the Antiquarian, two different
+    // ones for a Hybrid Deep One. Starts on random abilities; the drop-downs on the
+    // sheet let the player change them.
+    const choiceCount = (origin && origin.abilityChoices) || charClass.abilityChoices || 0;
+    const bonusAbilities = pickDifferentAbilities(choiceCount);
+    const bonusSource = choiceCount === 0 ? null : (origin ? origin.name.split(' - ')[0] : charClass.name.replace(/^The /, ''));
+
+    // HP die (house rules: low rolls become high rolls), plus any extra HP die from the origin
+    const hpRoll = rollHighSided(parseInt(charClass.hp.substring(1)), useHouseRules);
+    const extraHpRoll = (origin && origin.extraHp)
+        ? rollHighSided(parseInt(origin.extraHp.substring(1)), useHouseRules)
+        : 0;
+
+    // Devil's Luck
+    const devilsLuck = rollHighSided(parseInt(charClass.devilsLuck.substring(1)), useHouseRules);
+
+    // Background and starting silver
+    const background = rollOnTable('BACKGROUNDS');
+    const silver = rollSilver(background.silver);
+    // Musician and performer start with a random instrument
+    // Gendered backgrounds (cabin boy/girl) follow the character's gender
+    const backgroundName = background.genderedName ? background.genderedName[gender] : background.name;
+    const backgroundItem = background.item === "ROLL_INSTRUMENT"
+        ? rollOnTable('INSTRUMENTS')
+        : background.item;
+
+    // Equipment
+    let cheapGear = rollOnTable('CHEAP_GEAR');
+    if (cheapGear === "ROLL_PET") {
+        cheapGear = rollOnTable('PETS');
+    }
+    let fancyGear = rollOnTable('FANCY_GEAR');
+    if (fancyGear === "ROLL_RELIC") {
+        fancyGear = rollOnTable('RELICS');
+    } else if (fancyGear === "ROLL_INSTRUMENT") {
+        fancyGear = rollOnTable('INSTRUMENTS');
+    }
+
+    // Ritual only for Zealot and Sorcerer
+    const hasRitual = charClass.name === "Zealot" || charClass.name === "Sorcerer";
+
+    return {
+        name: `${firstName} "${middleName}" ${lastName}`,
+        charClass,
+        classFeature,
+        origin,
+        rolledAbilities,
+        baseAbilities,
+        bonusAbilities,
+        bonusSource,
+        hpRoll,
+        extraHpRoll,
+        devilsLuck,
+        gender,
+        background,
+        backgroundName,
+        backgroundItem,
+        silver,
+        weapon: rollOnTable('WEAPONS'),
+        clothing: rollOnTable('CLOTHING'),
+        hat: rollOnTable('HATS'),
+        container: rollOnTable('CONTAINERS'),
+        cheapGear,
+        fancyGear,
+        idiosyncrasy: rollOnTable('IDIOSYNCRASIES'),
+        unfortunateIncident: rollOnTable('UNFORTUNATE_INCIDENTS'),
+        thingOfImportance: rollOnTable('THING_OF_IMPORTANCE'),
+        distinctiveFlaw: DISTINCTIVE_FLAWS[Math.floor(Math.random() * DISTINCTIVE_FLAWS.length)],
+        ritual: hasRitual ? RITUALS[Math.floor(Math.random() * RITUALS.length)] : null,
+        physicalTrademark: PHYS_TRADEMARK[Math.floor(Math.random() * PHYS_TRADEMARK.length)]
     };
+}
 
-    // Apply class-specific modifiers
-    abilities.strength += charClass.modifiers.strength;
-    abilities.agility += charClass.modifiers.agility;
-    abilities.presence += charClass.modifiers.presence;
-    abilities.toughness += charClass.modifiers.toughness;
-    abilities.spirit += charClass.modifiers.spirit;
+// The character currently shown on the sheet (the drop-downs change its bonusAbilities)
+let currentCharacter = null;
 
-    // Cap abilities at -3 to +6 after class modifiers
-    abilities.strength = Math.max(-3, Math.min(6, abilities.strength));
-    abilities.agility = Math.max(-3, Math.min(6, abilities.agility));
-    abilities.presence = Math.max(-3, Math.min(6, abilities.presence));
-    abilities.toughness = Math.max(-3, Math.min(6, abilities.toughness));
-    abilities.spirit = Math.max(-3, Math.min(6, abilities.spirit));
+// Write abilities and HP to the sheet (re-run when the Antiquarian bonus changes)
+function renderAbilities(character) {
+    const final = getFinalAbilities(character);
+    ABILITY_KEYS.forEach(key => {
+        document.getElementById(key).textContent = formatModifier(final[key]);
+    });
+    document.getElementById('hitPoints').textContent = getHitPoints(character);
 
-    document.getElementById('strength').textContent = formatModifier(abilities.strength);
-    document.getElementById('agility').textContent = formatModifier(abilities.agility);
-    document.getElementById('presence').textContent = formatModifier(abilities.presence);
-    document.getElementById('toughness').textContent = formatModifier(abilities.toughness);
-    document.getElementById('spirit').textContent = formatModifier(abilities.spirit);
+    const bonusRow = document.getElementById('abilityBonusRow');
+    if (!bonusRow) return;
+    const picks = character.bonusAbilities;
+    bonusRow.style.display = picks.length ? 'block' : 'none';
+    if (!picks.length) return;
 
-    // Generate HP (based on class hit die + toughness modifier, minimum 1)
-    // House rules: low rolls become high rolls for first level advantage
-    let hp;
-    if (charClass.hp === "d12") {
-        hp = rollHighSided(12, useHouseRules) + abilities.toughness;
-    } else if (charClass.hp === "d10") {
-        hp = rollHighSided(10, useHouseRules) + abilities.toughness;
-    } else if (charClass.hp === "d8") {
-        hp = rollHighSided(8, useHouseRules) + abilities.toughness;
-    } else if (charClass.hp === "d6") {
-        hp = rollHighSided(6, useHouseRules) + abilities.toughness;
-    } else if (charClass.hp === "d4") {
-        hp = rollHighSided(4, useHouseRules) + abilities.toughness;
+    document.getElementById('abilityBonusLabel').textContent =
+        `${character.bonusSource.toUpperCase()} +1 TO${picks.length > 1 ? ' ' + picks.length + ' DIFFERENT ABILITIES' : ''}:`;
+    BONUS_SELECT_IDS.forEach((id, i) => {
+        const select = document.getElementById(id);
+        select.style.display = i < picks.length ? 'inline-block' : 'none';
+        if (i < picks.length) select.value = picks[i];
+    });
+    document.getElementById('abilityBonusNote').textContent = getBonusNote(character);
+}
+
+// e.g. "Hybrid bonus: +1 STRENGTH, +1 AGILITY"
+function getBonusNote(character) {
+    if (!character.bonusAbilities.length) return '';
+    return `${character.bonusSource} bonus: ` +
+        character.bonusAbilities.map(k => `+1 ${k.toUpperCase()}`).join(', ');
+}
+
+// One drop-down per ability choice (the page has two)
+const BONUS_SELECT_IDS = ['abilityBonusSelect1', 'abilityBonusSelect2'];
+
+// Player changed drop-down `index`. Picks must be different abilities, so if the
+// new ability is already picked in another drop-down, the two swap.
+function chooseBonusAbility(character, index, ability) {
+    const picks = character.bonusAbilities;
+    const other = picks.indexOf(ability);
+    if (other !== -1 && other !== index) {
+        picks[other] = picks[index];
     }
-    hp = Math.max(1, hp); // HP can never go below 1
-    document.getElementById('hitPoints').textContent = hp;
+    picks[index] = ability;
+}
 
-    // Generate Devil's Luck based on class (d2 for martial classes, d4 for magical)
-    // House rules: low rolls become high rolls for first level advantage
-    const devilsLuckDie = parseInt(charClass.devilsLuck.substring(1)); // Extract number from "d2" or "d4"
-    const devilsLuck = rollHighSided(devilsLuckDie, useHouseRules);
-    document.getElementById('omens').textContent = devilsLuck;
+function renderCharacter(character) {
+    const set = (id, text) => { document.getElementById(id).textContent = text; };
 
-    // Generate Background (d100) and starting silver
-    const backgroundRoll = roll(100) - 1; // 0-99 for array index
-    const background = BACKGROUNDS[backgroundRoll];
-    const silverAmount = rollSilver(background.silver);
-    document.getElementById('silver').textContent = silverAmount;
+    set('charName', character.name);
+    set('charClass', character.charClass.name);
+    renderAbilities(character);
+    set('omens', character.devilsLuck);
+    set('silver', character.silver);
+    set('weapon', character.weapon);
+    set('clothing', character.clothing);
+    set('hat', character.hat);
+    set('container', character.container);
+    set('cheapGear', character.cheapGear);
+    set('fancyGear', character.fancyGear);
+    set('idiosyncrasy', character.idiosyncrasy);
+    set('unfortunateIncident', character.unfortunateIncident);
+    set('background', `${character.backgroundName} - ${character.backgroundItem}`);
+    set('thingOfImportance', character.thingOfImportance);
+    set('quirk', character.distinctiveFlaw);
+    set('trademark', character.physicalTrademark);
 
-    // Generate random equipment
-    // Weapon (d10)
-    const weaponRoll = roll(10) - 1;
-    document.getElementById('weapon').textContent = WEAPONS[weaponRoll];
-
-    // Clothing (d10)
-    const clothingRoll = roll(10) - 1;
-    document.getElementById('clothing').textContent = CLOTHING[clothingRoll];
-
-    // Hat (d12)
-    const hatRoll = roll(12) - 1;
-    document.getElementById('hat').textContent = HATS[hatRoll];
-
-    // Container (d6)
-    const containerRoll = roll(6) - 1;
-    document.getElementById('container').textContent = CONTAINERS[containerRoll];
-
-    // Cheap Gear (d12)
-    const cheapGearRoll = roll(12) - 1;
-    let cheapGearResult = CHEAP_GEAR[cheapGearRoll];
-    if (cheapGearResult === "ROLL_PET") {
-        const petRoll = roll(10) - 1;
-        cheapGearResult = PETS[petRoll];
+    let classHtml = `<p>${character.charClass.abilities}</p>`;
+    if (character.origin) {
+        classHtml += `<p><strong>Origin:</strong> ${character.origin.name}`;
+        if (character.origin.note) classHtml += `. ${character.origin.note}`;
+        if (character.extraHpRoll) classHtml += ` (rolled ${character.extraHpRoll} extra HP, included in Hit Points)`;
+        classHtml += `</p>`;
     }
-    document.getElementById('cheapGear').textContent = cheapGearResult;
+    classHtml += `<p><strong>Class Feature:</strong> ${character.classFeature}</p>`;
+    document.getElementById('classAbilities').innerHTML = classHtml;
 
-    // Fancy Gear (d12)
-    const fancyGearRoll = roll(12) - 1;
-    let fancyGearResult = FANCY_GEAR[fancyGearRoll];
-    if (fancyGearResult === "ROLL_RELIC") {
-        const relicRoll = roll(20) - 1;
-        fancyGearResult = RELICS[relicRoll];
-    } else if (fancyGearResult === "ROLL_INSTRUMENT") {
-        const instrumentRoll = roll(10) - 1;
-        fancyGearResult = INSTRUMENTS[instrumentRoll];
-    }
-    document.getElementById('fancyGear').textContent = fancyGearResult;
-
-    // Display class abilities and class feature
-    document.getElementById('classAbilities').innerHTML = `<p>${charClass.abilities}</p><p><strong>Class Feature:</strong> ${classFeature}</p>`;
-
-    // Generate Idiosyncrasy (d20)
-    const idiosyncracyRoll = roll(20) - 1;
-    document.getElementById('idiosyncrasy').textContent = IDIOSYNCRASIES[idiosyncracyRoll];
-
-    // Generate Unfortunate Incident (d20)
-    const incidentRoll = roll(20) - 1;
-    document.getElementById('unfortunateIncident').textContent = UNFORTUNATE_INCIDENTS[incidentRoll];
-
-    // Display background (name + item/trait)
-    document.getElementById('background').textContent = `${background.name} - ${background.item}`;
-
-    // Generate Thing of Importance (d100)
-    const thingRoll = roll(100) - 1; // 0-99 for array index
-    document.getElementById('thingOfImportance').textContent = THING_OF_IMPORTANCE[thingRoll];
-
-    // Generate distinctive flaw
-    const habit = DISTINCTIVE_FLAWS[Math.floor(Math.random() * DISTINCTIVE_FLAWS.length)];
-    document.getElementById('quirk').textContent = habit;
-
-    // Generate ritual (only for Zealot and Sorcerer classes)
     const ritualSection = document.getElementById('ritualSection');
-    if (charClass.name === "Zealot" || charClass.name === "Sorcerer") {
-        const ritual = RITUALS[Math.floor(Math.random() * RITUALS.length)];
+    if (character.ritual) {
         document.getElementById('ritual').innerHTML = `
-            <p><strong>${ritual.name}</strong></p>
-            <p>${ritual.description}</p>
+            <p><strong>${character.ritual.name}</strong></p>
+            <p>${character.ritual.description}</p>
         `;
         ritualSection.style.display = 'block';
     } else {
         ritualSection.style.display = 'none';
     }
+}
 
-    // Generate physical trademark
-    const p_trademark = PHYS_TRADEMARK[Math.floor(Math.random() * PHYS_TRADEMARK.length)];
-    document.getElementById('trademark').textContent = p_trademark;
+function generateCharacter() {
+    currentCharacter = rollCharacter({
+        useHouseRules: document.getElementById('houseRulesCheckbox')?.checked || false,
+        useLandlubber: document.getElementById('landlubberCheckbox')?.checked || false
+    });
+    renderCharacter(currentCharacter);
 }
 
 // ==================== HELPER FUNCTIONS ====================
@@ -1001,7 +1212,8 @@ function printCharacter() {
         container: document.getElementById('container').textContent,
         cheapGear: document.getElementById('cheapGear').textContent,
         fancyGear: document.getElementById('fancyGear').textContent,
-        classAbilities: document.getElementById('classAbilities').textContent,
+        classAbilities: document.getElementById('classAbilities').textContent +
+            (currentCharacter?.bonusAbilities.length ? ' ' + getBonusNote(currentCharacter) : ''),
         idiosyncrasy: document.getElementById('idiosyncrasy').textContent,
         unfortunateIncident: document.getElementById('unfortunateIncident').textContent,
         background: document.getElementById('background').textContent,
@@ -1018,12 +1230,24 @@ function printCharacter() {
 // ==================== EVENT LISTENERS ====================
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Only wire up the generator page (test pages load this script too)
+    if (!document.getElementById('generateBtn')) return;
+
     // Generate button
     document.getElementById('generateBtn').addEventListener('click', generateCharacter);
 
     // Print buttons (header and footer)
     document.getElementById('printBtnHeader').addEventListener('click', printCharacter);
     document.getElementById('printBtn').addEventListener('click', printCharacter);
+
+    // Antiquarian / Hybrid Deep One: player picks which abilities get +1
+    BONUS_SELECT_IDS.forEach((id, index) => {
+        document.getElementById(id).addEventListener('change', function() {
+            if (!currentCharacter) return;
+            chooseBonusAbility(currentCharacter, index, this.value);
+            renderAbilities(currentCharacter);
+        });
+    });
 
     // Generate initial character on page load
     generateCharacter();

@@ -1,10 +1,49 @@
 # PIRATE BORG Character Generator - Technical Documentation
 
-**Version**: v0.7.0 "Landlubber Abilities & Bug Fixes"
-**Date**: November 30, 2025
+**Version**: v0.8.0 "Down Among the Dead"
+**Date**: December 7, 2026
 **Development**: Michael Lavery & Claude Code (Anthropic)
 
 ---
+
+## Release v0.8.0 - Technical Details
+
+### Running the tests
+Open `test_abilities.html` in a browser. It loads the real `script.js` (no copied code) and puts a pass/fail summary at the top. `variance_analysis.html` is self-contained (3d6 vs 4d6-drop-lowest statistics).
+
+### Generator structure (`script.js`)
+- `rollCharacter(options)` rolls everything and returns the character as data. Options: `useHouseRules`, `useLandlubber`, `forceClass` (class name, used by tests). It never touches the page.
+- `renderCharacter(character)` writes it to the page; `renderAbilities(character)` re-renders abilities and HP (used when a drop-down changes).
+- `generateCharacter()` = read checkboxes → `rollCharacter` → `renderCharacter`. The current character is kept in `currentCharacter`.
+- The `DOMContentLoaded` handler returns early if there is no `generateBtn`, so test pages can load `script.js`.
+
+### Dice tables
+- Every table rolled with a die is listed in `DICE_TABLES` with its die size; roll with `rollOnTable('NAME')`. The test page checks each table covers exactly its die.
+- `rolls: N` on an entry makes it cover N results in a row (sailor is `rolls: 20` = 1-20 on the d100). `tableFaces()` and `entryForRoll()` handle this.
+- `subRoll: {die, results}` makes an entry roll again (Unfortunate Incident 16 mutineer d2; tattoo and wanted poster d4). `resolveEntry()` handles this.
+- `genderedName: {male, female}` on a background picks the name by gender (cabin boy/girl).
+- `item: "ROLL_INSTRUMENT"` on a background rolls on `INSTRUMENTS` (musician, performer).
+- Class feature tables are in `CLASS_FEATURE_TABLES`, keyed by class name, rolled with the class's `featureDie`.
+
+### Class flags
+- `abilityChoices: N` (class or Deep One origin): player picks N *different* abilities for +1 each. Starts on random picks; the sheet has two drop-downs (`abilityBonusSelect1/2`). `chooseBonusAbility()` swaps picks if the player chooses one already taken. Picks live in `character.bonusAbilities`.
+- `rollsOrigin: true` (Deep One): roll d8 on `DEEP_ONE_ORIGINS`; the origin's `modifiers` replace the class modifiers. Origins may have `abilityChoices`, `extraHp` (e.g. `"d4"`, high-sided under house rules) and `note` (shown on the sheet).
+
+### Ability and HP calculation
+- `baseAbilities` = cap(-3..+6)(rolled modifier + class/origin modifiers).
+- `getFinalAbilities()` = base + 1 for each pick in `bonusAbilities`, capped again.
+- `getHitPoints()` = max(1, `hpRoll` + `extraHpRoll` + final Toughness).
+
+### Adding a new class
+1. Add it to `CLASSES` (hp, devilsLuck, featureDie, abilities text, modifiers, any flags).
+2. Add its feature table and list it in `CLASS_FEATURE_TABLES`.
+3. Handle any new flag in `rollCharacter()` and show it in `renderCharacter()`.
+4. Any new die table goes in `DICE_TABLES` so the tests check its size.
+
+---
+
+# Earlier Releases
+
 
 ## Release v0.7.0 - Technical Details
 

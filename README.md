@@ -7,8 +7,8 @@ A web-based character generator for the PIRATE BORG tabletop roleplaying game, c
 - **Random Character Generation**: Roll up cursed crew members with the click of a button
 - **Print-Friendly Layout**: Clean, single-page character sheets optimized for printing
 - **Dark Aesthetic**: Grimy pirate theme with blood red and gold accents
-- **Authentic Game Mechanics**: Uses 3d6 for ability scores 
-- **Six Pirate Classes**: Brute, Rapscallion, Buccaneer, Swashbuckler, Zealot, Sorcerer
+- **Authentic Game Mechanics**: Uses 3d6 for ability scores (optional 4d6 drop lowest)
+- **Nine Pirate Classes**: Brute, Rapscallion, Buccaneer, Swashbuckler, Zealot, Sorcerer, plus The Antiquarian, Deep One and Unlocked Soul from *Down Among the Dead*
 - **20 Arcane Rituals**: From "Call of the Sea" to "Weathercraft"
 - **Character Depth**: Backgrounds, distinctive flaws, physical trademarks, and more
 
@@ -37,7 +37,7 @@ All abilities rolled using 3d6, subtract 10, divide by 2 (rounded down).
 
 ### Character Elements
 - **Name**: Random pirate names from a pool of 36 first names(male and female = 72), 36 nicknames and 36 surnames
-- **Class**: Six classes with unique abilities and equipment
+- **Class**: Nine classes with unique abilities and equipment
 - **Background**: seafaring origin stories
 - **Distinctive Flaws**: personality quirks and bad habits
 - **Physical Trademark**: physical characteristics
@@ -76,6 +76,30 @@ A clergy member, cultist, shaman or believer.
 An eldritch occultist, frail and enigmatic.
 - **Ability Modifiers**: Spirit +2, Strength -1, Toughness -1
 - **Starting Gear**: Random equipment from tables
+
+### The Antiquarian (d8 HP) - *Down Among the Dead* pg. 8
+- **Ability Modifiers**: +1 to one ability of the player's choice (drop-down on the sheet)
+- **Class Feature (d6)**: Antiquarian skill (Theology/Arcana, Philology, Athletics, Acquisitions, Archaeology, Occultism)
+
+### Deep One (d6 HP) - *Down Among the Dead* pg. 10-11
+- **Ability Modifiers**: from a d8 Origin roll:
+
+| d8 | Origin | Modifiers |
+|---|---|---|
+| 1 | Hybrid (land-based) | +1 to two different abilities of your choice (two drop-downs) |
+| 2 | Lentic (still freshwater) | +1 Toughness, +1 Agility |
+| 3 | Lotic (moving freshwater) | +1 Agility, +1 Presence |
+| 4 | Neritic (coastal saltwater) | +1 Presence, +1 Strength |
+| 5 | Photic (sunlit open ocean) | +1 Agility, +1 Strength |
+| 6 | Bathyal (no sunlight) | +1 Strength, +1 Toughness |
+| 7 | Abyssal (ocean floor) | +1 Toughness; lure light source, sees in the dark, +2 DR in sunlight |
+| 8 | Ancient (Elder God descendant) | +2 Spirit; huge, Defense rolls +1, d4 extra HP |
+
+- **Class Feature (d8)**: Spellcasting focus
+
+### Unlocked Soul (d4 HP) - *Down Among the Dead* pg. 12-13
+- **Ability Modifiers**: -1 to all abilities
+- **Class Feature (d6)**: Frozen in Time, Wraith Walk, Skeleton's Cant, Visions of Doom, Aqueous Symbiosis, Netherworld Reject
 
 ## Arcane Rituals
 
@@ -126,7 +150,31 @@ An eldritch occultist, frail and enigmatic.
 
 ## Release Notes
 
-### v0.7.0 - "Landlubber Abilities & Bug Fixes" (Current)
+### v0.8.0 - "Down Among the Dead" (Current)
+**Date**: December 7, 2026
+
+#### New Classes from *Down Among the Dead*
+- ⚱️ **The Antiquarian**: +1 to one ability of the player's choice, picked from a drop-down on the sheet. Abilities and HP update live, and the choice is printed.
+- 🐙 **Deep One**: d8 Origin table sets the ability modifiers. Hybrids get two drop-downs for +1 to two *different* abilities (picking the other's ability swaps them). Abyssal and Ancient show their special rules, and Ancients roll d4 extra HP.
+- 💀 **Unlocked Soul**: -1 to all abilities, d4 HP.
+
+#### Table Fixes (checked against the book)
+- **Backgrounds**: Sailor now covers 1-20 on the d100, as in the book. Added Captain, removed Busker, fixed duplicate items (castaway, chef, cook), fixed the harlot typo. Cabin boy/girl follows the character's gender and starts with a small toy or trinket.
+- **Musician / Performer**: roll a real instrument instead of showing "[roll on instrument table]".
+- **Unfortunate Incidents**: split two incidents that had been merged into one line. Incident 16 rolls d2 for a failed or successful mutineer.
+- **Things of Importance**: added "pipe made of bone" and "silver ring" (now a full 100). Tattoo and wanted poster roll their d4.
+
+#### Crash Fixes
+- About 18% of characters crashed because the Backgrounds table was shorter than its d100, and some characters showed "undefined" for Thing of Importance or Unfortunate Incident. All tables now match their dice.
+
+#### Testing
+- `test_abilities.html` now tests the real `script.js` instead of a copy of the code:
+  - every table is checked against its die (including sub-rolls and roll ranges like Sailor 1-20)
+  - 1,000 characters per class across every house rules / landlubber combination
+  - Antiquarian and Deep One choices, origins, extra HP, extreme HP cases, house rules and d100 distribution
+- Results summary at the top of the page (120 checks, all passing)
+
+### v0.7.0 - "Landlubber Abilities & Bug Fixes"
 **Date**: November 30, 2025
 
 #### Landlubber Abilities System
