@@ -11,7 +11,7 @@
 ### Running the site and the tests
 The pages load their tables from `data/*.json`, which browsers block on `file://` pages. Serve the folder:
 `python3 -m http.server` and open http://localhost:8000 (GitHub Pages serves it as-is).
-`test_abilities.html` loads the real `script.js` and data files and puts a pass/fail summary at the top (190 checks, including chi-square tests of every roll against its exact odds; a fair page fails one of those about once in ~100 runs). `variance_analysis.html` is self-contained (3d6 vs 4d6-drop-lowest statistics).
+`test_abilities.html` loads the real `script.js` and data files and puts a pass/fail summary at the top (193 checks, including chi-square tests of every roll against its exact odds; a fair page fails one of those about once in ~100 runs). `variance_analysis.html` is self-contained (3d6 vs 4d6-drop-lowest statistics).
 
 ### Data files (`data/`)
 - `names.json`: `first` (`{roll, male, female}`), `middle`, `last` (`{roll, name}`); 2d6 read left to right, 11-66. A nickname (`middle`) can be gendered (`{roll, male, female}`, a list = pick one: Mr. / Mrs. or Ms.) and `before: true` puts it in front (Old Esteban Perez, Queen Eleanor Lopez); otherwise it is quoted in the middle (Silas "Devil" Martin).
@@ -50,6 +50,7 @@ The pages load their tables from `data/*.json`, which browsers block on `file://
 - `baseAbilities` = cap(-3..+6)(rolled modifier + class/origin modifiers).
 - `getFinalAbilities()` = base + 1 for each pick in `bonusAbilities`, capped again.
 - `getHitPoints()` = max(1, `hpRoll` + `extraHpRoll` + final Toughness).
+- `getCarryingCapacity()` = 8 + final Strength (shown in the Inventory with `capacityText()`; updates when an ability pick changes). A class feature with `packs: true` (The Barnacle) also fills `character.packs` (`[{name, items}]`), shown under Packs in the Inventory, outside the capacity.
 
 ### Adding a new class or subclass
 1. Add the class to `data/classes.json`, with its `book` (a new book also needs a checkbox in `index.html`).

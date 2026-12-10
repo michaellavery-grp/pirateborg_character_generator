@@ -158,9 +158,13 @@
                 </div>
             </section>
 
-            <!-- Starting Equipment -->
+            <!-- Inventory -->
             <section class="equipment">
-                <h4>STARTING EQUIPMENT</h4>
+                <h4>INVENTORY</h4>
+                <div class="inventory-capacity">
+                    <label>CARRYING CAPACITY</label>
+                    <span id="capacity">---</span>
+                </div>
                 <div class="equipment-grid">
                     <div class="equipment-item">
                         <label>WEAPON</label>
@@ -188,6 +192,10 @@
                         <label>FANCY GEAR</label>
                         <p id="fancyGear">---</p>
                     </div>
+                </div>
+                <div class="inventory-packs" id="packSection" style="display: none;">
+                    <label>PACKS <span class="inventory-note">(don't count against carrying capacity)</span></label>
+                    <p id="packs">---</p>
                 </div>
             </section>
 

@@ -115,6 +115,21 @@
             font-size: 7pt;
         }
 
+        .inventory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 2px;
+        }
+
+        .packs-box {
+            margin-bottom: 6px;
+        }
+
+        #packs {
+            white-space: pre-line;
+        }
+
         /* Text Sections */
         .section {
             border: 1px solid black;
@@ -207,7 +222,11 @@
             </div>
         </div>
 
-        <!-- Equipment -->
+        <!-- Inventory -->
+        <div class="inventory-header">
+            <span class="equipment-label">INVENTORY</span>
+            <span class="equipment-value">Carrying capacity: <span id="capacity">---</span></span>
+        </div>
         <div class="equipment-grid">
             <div class="equipment-box">
                 <div class="equipment-label">WEAPON</div>
@@ -233,6 +252,10 @@
                 <div class="equipment-label">FANCY GEAR</div>
                 <div class="equipment-value" id="fancyGear">---</div>
             </div>
+        </div>
+        <div class="equipment-box packs-box" id="packSection" style="display: none;">
+            <div class="equipment-label">PACKS (don't count against carrying capacity)</div>
+            <div class="equipment-value" id="packs">---</div>
         </div>
 
         <!-- Class Abilities -->
@@ -300,6 +323,11 @@
         document.getElementById('container').textContent = characterData.container || '---';
         document.getElementById('cheapGear').textContent = characterData.cheapGear || '---';
         document.getElementById('fancyGear').textContent = characterData.fancyGear || '---';
+        document.getElementById('capacity').textContent = characterData.capacity || '---';
+        if (characterData.packs) {
+            document.getElementById('packs').textContent = characterData.packs;
+            document.getElementById('packSection').style.display = 'block';
+        }
         document.getElementById('classAbilities').textContent = characterData.classAbilities || '---';
         document.getElementById('idiosyncrasy').textContent = characterData.idiosyncrasy || '---';
         document.getElementById('unfortunateIncident').textContent = characterData.unfortunateIncident || '---';

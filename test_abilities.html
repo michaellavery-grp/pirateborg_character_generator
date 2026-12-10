@@ -687,6 +687,26 @@
             check(wrongSilver === 0, "Pack 2's 20 silver is added to starting silver (and nobody else's silver changes)", `${wrongSilver} Barnacles had the wrong silver`);
             check(badRoll === 0, 'Pack rolls are in range: hat from the d12 table, D10/D6 + Presence (minimum 1), relic from the d20 table, D4 ASH', `${badRoll} pack rolls were out of range`);
             check(badNote === 0, 'Pack 5 and Pack 6 notes are printed on the sheet', `${badNote} packs were missing their note`);
+
+            // Inventory: the Barnacle's pack is listed under Packs with the same rolled items as its feature
+            let packListBad = 0, othersWithPacks = 0, capacityBad = 0;
+            for (let i = 0; i < 3000; i++) {
+                const c = rollCharacter({forceClass: 'The Barnacle'});
+                const f = c.features[0];
+                if (c.packs.length !== 1 || c.packs[0].name !== f.name || !f.text.startsWith(`${c.packs[0].name}, ${c.packs[0].items}`)
+                    || /[{}]/.test(c.packs[0].items) || packsText(c) !== `${c.packs[0].name}: ${c.packs[0].items}`) packListBad++;
+            }
+            CLASSES.forEach(cl => {
+                for (let i = 0; i < 300; i++) {
+                    const c = rollCharacter({forceClass: cl.name});
+                    if (cl.name !== 'The Barnacle' && c.packs.length) othersWithPacks++;
+                    const str = getFinalAbilities(c).strength;
+                    if (getCarryingCapacity(c) !== 8 + str || capacityText(c) !== `8 + Strength (${formatModifier(str)}) = ${8 + str} items`) capacityBad++;
+                }
+            });
+            check(packListBad === 0, 'Inventory lists the Barnacle\'s pack under Packs with the same rolled items (e.g. "Pack 6: 4 ASH (D4)")', `${packListBad} Barnacles had a pack list that doesn't match their pack`);
+            check(othersWithPacks === 0, 'Only The Barnacle has packs', `${othersWithPacks} characters of other classes had packs`);
+            check(capacityBad === 0, 'Carrying capacity is 8 + final Strength for every class', `${capacityBad} characters had the wrong carrying capacity`);
         }
         html += `</div></div>`;
 

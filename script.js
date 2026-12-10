@@ -200,6 +200,11 @@ function getFinalAbilities(character) {
     return final;
 }
 
+// Items a character can carry: 8 + Strength (packs don't count)
+function getCarryingCapacity(character) {
+    return 8 + getFinalAbilities(character).strength;
+}
+
 // HP = hit die roll + any extra HP roll (Ancient Deep One) + final Toughness, minimum 1
 function getHitPoints(character) {
     return Math.max(1, character.hpRoll + character.extraHpRoll + getFinalAbilities(character).toughness);
@@ -267,6 +272,10 @@ function rollCharacter(options = {}) {
 
     // Feature text, with its rolls made using the abilities just rolled (e.g. D10 + Presence knives)
     const features = featureRolls.map(f => describeFeature(f.label, f.entry, baseAbilities));
+    // Packs (The Barnacle): listed in the inventory, outside the carrying capacity
+    const packs = charClass.feature && charClass.feature.packs
+        ? features.slice(0, 1).map(f => ({name: f.name, items: f.items}))
+        : [];
     const featureSilver = featureRolls.reduce((sum, f) => sum + ((f.entry && f.entry.silver) || 0), 0);
 
     // +1 to abilities of the player's choice: one for the Antiquarian, two different
@@ -309,6 +318,7 @@ function rollCharacter(options = {}) {
         origin,
         subclass,
         features,
+        packs,
         rolledAbilities,
         baseAbilities,
         bonusAbilities,
@@ -346,15 +356,16 @@ function classesFromBooks(books) {
 // with any {d10+presence} / {TABLE} rolls in its text filled in.
 function describeFeature(label, entry, abilities) {
     if (typeof entry !== 'object' || entry === null || entry.text === undefined) {
-        return {label, text: entry, abilityBonus: {}, silver: 0};
+        return {label, text: entry, name: null, items: null, abilityBonus: {}, silver: 0};
     }
     const bonus = entry.abilityBonus || {};
     const bonusText = Object.entries(bonus)
         .map(([k, v]) => `${formatModifier(v)} ${k.charAt(0).toUpperCase()}${k.slice(1)}`).join(', ');
-    let text = `${entry.name}, ${fillRolls(entry.text, abilities)}`;
+    const items = fillRolls(entry.text, abilities);
+    let text = `${entry.name}, ${items}`;
     if (bonusText) text += ` [${bonusText}]`;
     if (entry.note) text += `. ${entry.note}`;
-    return {label, text, abilityBonus: bonus, silver: entry.silver || 0};
+    return {label, text, name: entry.name, items, abilityBonus: bonus, silver: entry.silver || 0};
 }
 
 // Fills in the rolls written in braces in a feature's text:
@@ -397,6 +408,8 @@ function renderAbilities(character) {
         document.getElementById(key).textContent = formatModifier(final[key]);
     });
     document.getElementById('hitPoints').textContent = getHitPoints(character);
+    const capacity = document.getElementById('capacity');
+    if (capacity) capacity.textContent = capacityText(character);
 
     const bonusRow = document.getElementById('abilityBonusRow');
     if (!bonusRow) return;
@@ -435,6 +448,16 @@ function chooseBonusAbility(character, index, ability) {
     picks[index] = ability;
 }
 
+// "8 + Strength (+1) = 9 items"
+function capacityText(character) {
+    return `8 + Strength (${formatModifier(getFinalAbilities(character).strength)}) = ${getCarryingCapacity(character)} items`;
+}
+
+// Packs as one line each: "Pack 6: 4 ASH (D4)"
+function packsText(character) {
+    return character.packs.map(p => `${p.name}: ${p.items}`).join('\n');
+}
+
 function renderCharacter(character) {
     const set = (id, text) => { document.getElementById(id).textContent = text; };
 
@@ -451,6 +474,11 @@ function renderCharacter(character) {
     set('container', character.container);
     set('cheapGear', character.cheapGear);
     set('fancyGear', character.fancyGear);
+    const packSection = document.getElementById('packSection');
+    if (packSection) {
+        packSection.style.display = character.packs.length ? 'block' : 'none';
+        set('packs', packsText(character));
+    }
     set('idiosyncrasy', character.idiosyncrasy);
     set('unfortunateIncident', character.unfortunateIncident);
     set('background', `${character.backgroundName} - ${character.backgroundItem}`);
@@ -562,6 +590,8 @@ function printCharacter() {
         container: document.getElementById('container').textContent,
         cheapGear: document.getElementById('cheapGear').textContent,
         fancyGear: document.getElementById('fancyGear').textContent,
+        capacity: currentCharacter ? capacityText(currentCharacter) : '',
+        packs: currentCharacter ? packsText(currentCharacter) : '',
         classAbilities: document.getElementById('classAbilities').textContent +
             (currentCharacter?.bonusAbilities.length ? ' ' + getBonusNote(currentCharacter) : ''),
         idiosyncrasy: document.getElementById('idiosyncrasy').textContent,

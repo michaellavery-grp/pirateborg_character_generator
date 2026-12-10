@@ -1,5 +1,5 @@
 {
-  "_about": "Classes. hp / devilsLuck are dice. feature = class feature table. origin = table whose roll replaces the ability modifiers. subclass = table rolled for a subclass. abilityChoices = number of different abilities the player picks for +1. rituals = gets an arcane ritual. gear = smaller dice on the starting gear tables, e.g. {weapon: d10, clothing: d8, hat: d10+1}. book = Core, Down Among the Dead, Cabin Fever or Custom (the class filter checkboxes on the page).",
+  "_about": "Classes. hp / devilsLuck are dice. feature = class feature table. origin = table whose roll replaces the ability modifiers. subclass = table rolled for a subclass. abilityChoices = number of different abilities the player picks for +1. rituals = gets an arcane ritual. feature.packs = the rolled feature is a pack, listed under Packs in the inventory (does not count against carrying capacity). gear = smaller dice on the starting gear tables, e.g. {weapon: d10, clothing: d8, hat: d10+1}. book = Core, Down Among the Dead, Cabin Fever or Custom (the class filter checkboxes on the page).",
   "classes": [
     {
       "name": "Brute",
@@ -244,7 +244,8 @@
       },
       "feature": {
         "label": "Class Feature",
-        "table": "BARNACLE_FEATURES"
+        "table": "BARNACLE_FEATURES",
+        "packs": true
       }
     }
   ]

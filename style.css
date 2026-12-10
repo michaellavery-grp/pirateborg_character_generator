@@ -342,6 +342,38 @@ section p {
     border: none;
 }
 
+/* Inventory: carrying capacity and packs */
+.inventory-capacity {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    background: #000000;
+    border: 2px solid #8b0000;
+    padding: 10px 15px;
+    margin-bottom: 15px;
+    color: #e0d5c7;
+}
+
+.inventory-capacity label,
+.inventory-packs label {
+    font-size: 0.85em;
+    color: #d4af37;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: bold;
+}
+
+.inventory-note {
+    color: #e0d5c7;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: normal;
+}
+
+#packs {
+    white-space: pre-line;
+}
+
 /* Class Abilities */
 .class-abilities div {
     background: #000000;
@@ -578,6 +610,31 @@ section p {
     .equipment-item p {
         font-size: 7pt;
         padding: 2px 0;
+    }
+
+    .inventory-capacity {
+        background: white;
+        border: 1px solid black;
+        color: black;
+        padding: 4px;
+        margin-bottom: 4px;
+        font-size: 7pt;
+    }
+
+    .inventory-capacity label,
+    .inventory-packs label,
+    .inventory-note {
+        color: black;
+        font-size: 7pt;
+    }
+
+    .inventory-packs p {
+        background: white;
+        border: 1px solid black;
+        color: black;
+        padding: 4px;
+        margin: 2px 0 4px;
+        font-size: 7pt;
     }
 
     /* Compact class abilities */

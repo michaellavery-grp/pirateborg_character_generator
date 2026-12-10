@@ -11,6 +11,7 @@ A web-based character generator for the PIRATE BORG tabletop roleplaying game, c
 - **Thirteen Pirate Classes**: Brute, Rapscallion, Buccaneer, Swashbuckler, Zealot, Sorcerer, plus The Antiquarian, Deep One and Unlocked Soul from *Down Among the Dead*, Angler, Ash Dealer and The Barnacle from *Cabin Fever*, and the homebrew Time Traveler
 - **Class Filter**: tick Core, Down Among the Dead, Cabin Fever and/or Custom to choose which classes can be rolled
 - **Nicknames**: gendered titles follow the character (Sir/Madam, Mr./Mrs./Ms., King/Queen, The Groom/Bride); titles and describing words go first (Old Anne Baker, Queen Eleanor Lopez), other nicknames go in quotes (Silas "Devil" Martin)
+- **Inventory**: carrying capacity of 8 + Strength items; The Barnacle's packs are listed separately because they don't count against it
 - **Data in JSON**: every table lives in `data/*.json`, so classes and tables can be edited without touching code
 - **20 Arcane Rituals**: From "Call of the Sea" to "Weathercraft"
 - **Character Depth**: Backgrounds, distinctive flaws, physical trademarks, and more
@@ -146,7 +147,7 @@ All Time Traveler numbers and items are first drafts in `data/time_traveler.json
 | 5 | Ritual dagger (d4) and a stolen ancient relic (d20) | +1 Spirit |
 | 6 | D4 ASH; add Spirit (minimum +1) when rolling for ASH effects | +1 Spirit |
 
-Pack 2's hat is extra: the normal hat is still rolled, so a Barnacle with Pack 2 can have two hats (or, on two "None" rolls, none). D10/D6 + Presence is at least 1.
+The pack is listed in the **Inventory** under **Packs**, which don't count against carrying capacity (8 + Strength). Pack 2's hat is extra: the normal hat is still rolled, so a Barnacle with Pack 2 can have two hats (or, on two "None" rolls, none). D10/D6 + Presence is at least 1.
 
 ## Arcane Rituals
 
@@ -206,6 +207,7 @@ Pack 2's hat is extra: the normal hat is still rolled, so a Barnacle with Pack 2
 - 🚬 **Ash Dealer**: smaller starting gear dice (weapon d10, clothing d8, hat d10+1)
 - 🐚 **The Barnacle**: d2+1 Devil's Luck and a d6 pack: each pack adds +1 to an ability and rolls its own contents (hat, throwing knives, grenades, relic, ASH); Pack 2 adds 20 silver
 - 📚 Class filter has a **Cabin Fever** checkbox
+- 🎒 **Inventory** section (page and printout): carrying capacity 8 + Strength, and a Packs list for The Barnacle (packs don't count against capacity)
 
 #### Changes
 - 🎲 **Ability modifiers now use the Pirate Borg table** (1-4: -3, 5-6: -2, 7-8: -1, 9-12: 0, 13-14: +1, 15-16: +2, 17-20: +3) instead of the D&D formula, which gave +4 on an 18 and made extreme modifiers about twice as common
@@ -213,7 +215,7 @@ Pack 2's hat is extra: the normal hat is still rolled, so a Barnacle with Pack 2
 - New class fields: `gear` (smaller dice on the weapon, clothing and hat tables), dice like `d2+1` for HP and Devil's Luck, and feature entries with their own ability bonus, silver and rolls in their text
 
 #### Testing
-- 190 checks, all passing: the book modifier table for every score, nickname gender and placement, class gear dice, Barnacle packs, and 99 chi-square tests of every die, table and class roll against its exact odds
+- 193 checks, all passing (including carrying capacity for every class and the Barnacle's pack list): the book modifier table for every score, nickname gender and placement, class gear dice, Barnacle packs, and 99 chi-square tests of every die, table and class roll against its exact odds
 - 50,000 characters with all books ticked: every class came up 7.5-7.8% of the time (7.69% expected), and all 22 probability checks matched their exact odds
 
 ### v0.9.0 - "Unstuck in Time"
