@@ -44,6 +44,69 @@
       "Black Powder Poet, start w/Bombs from bomb table (pg.53) , -2 DR when lobbing bombs (pg. 41)"
     ]
   },
+  "ANGLER_FEATURES": {
+    "die": 6,
+    "entries": [
+      "Raw Fish Eater, You can eat the foulest raw fish. All tests to withstand eating diseased or rotten food -2DR for you.",
+      "Hooker, You catch additional D4 fish whenever fishing. If taken again: D2 more fish.",
+      "It Was This Big!, You tell tall tales about the fish you've caught. -3DR for checks when lying.",
+      "Advanced Fishing Techniques, You can fish in half the normal time.",
+      "Tight Packer, You can store double the usual things in containers and cargo holds.",
+      "Cold Storage, You gain a never-melting ice block which keeps fish stored near it from spoiling for 1 week."
+    ]
+  },
+  "ASH_DEALER_FEATURES": {
+    "die": 6,
+    "source": "Cabin Fever",
+    "entries": [
+      "Crime Pays, Gain a permanent 25% discount when trading, Ability tests related to negotiation, intimidation or bribery are -2 DR",
+      "High Tolerance, Must consume ASH daily or DIE (test Toughness), May reroll result of effects of consuming ASH (PB10) once per dose",
+      "Bone Collector, Attacks against undead are made with -2DR and deal +1 damage",
+      "Haunted, Test Presence to speak with the dead while under the effects of ASH. Fumble: suffer a mystical Mishap (PB66)",
+      "Trip Ender, Can attempt to end the effects of ASH consumption on another individual (test Presence)",
+      "Ride the Lightning, If Devil's Luck is depleted, can immediately regain D2 when under the effects of ASH"
+    ]
+  },
+  "BARNACLE_FEATURES": {
+    "die": 6,
+    "source": "Cabin Fever",
+    "_format": "Packs: name, text, abilityBonus (added to the class modifiers), silver (added to starting silver), note. In text, {d10+presence} rolls d10 + the character's Presence (minimum 1) and {HATS} rolls on that table.",
+    "entries": [
+      {
+        "name": "Pack 1",
+        "text": "A flintlock pistol and 20 rounds of shot",
+        "abilityBonus": {"presence": 1}
+      },
+      {
+        "name": "Pack 2",
+        "text": "20 Silver (added to your silver), a hat: {HATS}, shovel, and medical kit",
+        "abilityBonus": {"presence": 1},
+        "silver": 20
+      },
+      {
+        "name": "Pack 3",
+        "text": "Twenty dried food, two tobacco, and {d10+presence} throwing knives (D10 + Presence)",
+        "abilityBonus": {"agility": 1}
+      },
+      {
+        "name": "Pack 4",
+        "text": "{d6+presence} improvised grenades (D6 + Presence)",
+        "abilityBonus": {"agility": 1}
+      },
+      {
+        "name": "Pack 5",
+        "text": "A ritual dagger (d4 damage) and a STOLEN ancient relic you don't understand: {RELICS}",
+        "abilityBonus": {"spirit": 1},
+        "note": "Reroll if you got this as your previous pack."
+      },
+      {
+        "name": "Pack 6",
+        "text": "{d4} ASH (D4)",
+        "abilityBonus": {"spirit": 1},
+        "note": "Add Spirit (minimum +1) when rolling for ASH effects."
+      }
+    ]
+  },
   "ZEALOT_FEATURES": {
     "die": 10,
     "entries": [

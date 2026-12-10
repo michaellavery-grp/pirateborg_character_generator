@@ -37,6 +37,19 @@ function roll2d6LeftToRight() {
     return `${die1}${die2}`;
 }
 
+// A nickname entry is {name} or, by gender, {male, female}; a list means pick one at random
+// (e.g. female "Mrs." or "Ms.")
+function nicknameFor(entry, gender) {
+    const value = entry.name !== undefined ? entry.name : entry[gender];
+    return Array.isArray(value) ? value[roll(value.length) - 1] : value;
+}
+
+// Nicknames marked `before` go in front (Old Esteban Perez, Queen Bridget Perez);
+// the rest go in quotes in the middle (Esteban "Shark" Perez)
+function fullName(firstName, nickname, before, lastName) {
+    return before ? `${nickname} ${firstName} ${lastName}` : `${firstName} "${nickname}" ${lastName}`;
+}
+
 // Roll with house rules option - makes low rolls high
 // Example: d8 roll of 1-4 becomes 5-8 (players get advantage at first level)
 function rollHighSided(sides, useHouseRules) {
@@ -93,11 +106,14 @@ async function loadData(folder = DATA_FOLDER) {
 // Every table name a class refers to (for the tests and for clear errors)
 function tablesUsedBy(charClass) {
     const used = [];
-    if (charClass.feature) used.push(charClass.feature.table);
+    if (charClass.feature) {
+        used.push(charClass.feature.table);
+        used.push(...tablesInText(charClass.feature.table));
+    }
     [charClass.origin, charClass.subclass].filter(Boolean).forEach(key => {
         used.push(key);
         (DICE_TABLES[key]?.entries || []).forEach(entry => {
-            (entry.grants || []).forEach(g => used.push(g.table));
+            (entry.grants || []).forEach(g => { used.push(g.table); used.push(...tablesInText(g.table)); });
             Object.values(entry.replaces || {}).forEach(t => used.push(t));
         });
     });
@@ -142,10 +158,22 @@ function resolveEntry(entry) {
     return entry;
 }
 
-function rollOnTable(key) {
+function rollOnTable(key, die) {
     const table = DICE_TABLES[key];
     if (!table) throw new Error(`No table named ${key} in the data files`);
-    return resolveEntry(entryForRoll(table.entries, roll(table.die)));
+    return resolveEntry(entryForRoll(table.entries, die ? rollDieExpression(die) : roll(table.die)));
+}
+
+// "d10" or "d10+1" -> {sides: 10, plus: 1}
+function parseDieExpression(die) {
+    const match = /^d(\d+)(?:\+(\d+))?$/.exec(die);
+    if (!match) throw new Error(`Can't read the die "${die}" (use e.g. d10 or d10+1)`);
+    return {sides: parseInt(match[1]), plus: parseInt(match[2] || '0')};
+}
+
+function rollDieExpression(die) {
+    const {sides, plus} = parseDieExpression(die);
+    return roll(sides) + plus;
 }
 
 function capAbility(value) {
@@ -191,7 +219,9 @@ function rollCharacter(options = {}) {
     const middleRoll = roll2d6LeftToRight();
     const lastRoll = roll2d6LeftToRight();
     const firstName = NAMES.first.find(n => n.roll === firstRoll)[gender];
-    const middleName = NAMES.middle.find(n => n.roll === middleRoll).name;
+    const nicknameEntry = NAMES.middle.find(n => n.roll === middleRoll);
+    const nickname = nicknameFor(nicknameEntry, gender);
+    const nicknameBefore = !!nicknameEntry.before;
     const lastName = NAMES.last.find(n => n.roll === lastRoll).name;
 
     // Class
@@ -209,15 +239,21 @@ function rollCharacter(options = {}) {
     // Subclass (Deep One Warrior/Shaman, Time Traveler type): adds features and may replace gear tables.
     const origin = charClass.origin ? rollOnTable(charClass.origin) : null;
     const subclass = charClass.subclass ? rollOnTable(charClass.subclass) : null;
-    const modifiers = (origin && origin.modifiers) || charClass.modifiers;
-
-    // Class features: the class's own feature roll, then any rolls the subclass grants
-    const features = [];
+    // Class features: the class's own feature roll, then any rolls the subclass grants.
+    // A feature is a string, or an object (Barnacle packs) with its own ability bonus,
+    // silver and rolls inside its text; those are filled in once the abilities are known.
+    const featureRolls = [];
     if (charClass.feature) {
-        features.push({label: charClass.feature.label, text: rollOnTable(charClass.feature.table)});
+        featureRolls.push({label: charClass.feature.label, entry: rollOnTable(charClass.feature.table)});
     }
     ((subclass && subclass.grants) || []).forEach(g => {
-        features.push({label: g.label, text: rollOnTable(g.table)});
+        featureRolls.push({label: g.label, entry: rollOnTable(g.table)});
+    });
+
+    // Class (or origin) modifiers, plus any ability bonus from the features
+    const modifiers = {...((origin && origin.modifiers) || charClass.modifiers)};
+    featureRolls.forEach(f => {
+        Object.entries((f.entry && f.entry.abilityBonus) || {}).forEach(([k, v]) => { modifiers[k] += v; });
     });
 
     // Base abilities (3d6, or 4d6 drop lowest), converted to modifiers, plus class modifiers, capped
@@ -229,6 +265,10 @@ function rollCharacter(options = {}) {
         baseAbilities[key] = capAbility(rolledAbilities[key] + modifiers[key]);
     });
 
+    // Feature text, with its rolls made using the abilities just rolled (e.g. D10 + Presence knives)
+    const features = featureRolls.map(f => describeFeature(f.label, f.entry, baseAbilities));
+    const featureSilver = featureRolls.reduce((sum, f) => sum + ((f.entry && f.entry.silver) || 0), 0);
+
     // +1 to abilities of the player's choice: one for the Antiquarian, two different
     // ones for a Hybrid Deep One. Starts on random abilities; the drop-downs on the
     // sheet let the player change them.
@@ -237,17 +277,17 @@ function rollCharacter(options = {}) {
     const bonusSource = choiceCount === 0 ? null : (origin && origin.abilityChoices ? origin.name.split(' - ')[0] : charClass.name.replace(/^The /, ''));
 
     // HP die (house rules: low rolls become high rolls), plus any extra HP die from the origin
-    const hpRoll = rollHighSided(dieSize(charClass.hp), useHouseRules);
+    const hpRoll = rollClassDie(charClass.hp, useHouseRules);
     const extraHpRoll = (origin && origin.extraHp)
-        ? rollHighSided(dieSize(origin.extraHp), useHouseRules)
+        ? rollClassDie(origin.extraHp, useHouseRules)
         : 0;
 
-    // Devil's Luck
-    const devilsLuck = rollHighSided(dieSize(charClass.devilsLuck), useHouseRules);
+    // Devil's Luck (e.g. d4, or d2+1 for the Barnacle)
+    const devilsLuck = rollClassDie(charClass.devilsLuck, useHouseRules);
 
     // Background and starting silver
     const background = rollOnTable('BACKGROUNDS');
-    const silver = rollSilver(background.silver);
+    const silver = rollSilver(background.silver) + featureSilver;
     // Gendered backgrounds (cabin boy/girl) follow the character's gender;
     // musician and performer roll their instrument (item: {rollOn: "INSTRUMENTS"})
     const backgroundName = background.genderedName ? background.genderedName[gender] : background.name;
@@ -255,9 +295,16 @@ function rollCharacter(options = {}) {
 
     // A subclass can swap a gear table for its own (Time Traveler clothing and cosmic gear)
     const gearTable = (slot, normal) => (subclass && subclass.replaces && subclass.replaces[slot]) || normal;
+    // A class can roll a smaller die on the starting gear tables (class `gear`, e.g. Ash Dealer:
+    // weapon d10, clothing d8, hat d10+1). A subclass's replacement table uses its own die.
+    const gearDie = (slot, normal) => (gearTable(slot, normal) === normal && charClass.gear && charClass.gear[slot]) || undefined;
 
     return {
-        name: `${firstName} "${middleName}" ${lastName}`,
+        name: fullName(firstName, nickname, nicknameBefore, lastName),
+        firstName,
+        nickname,
+        nicknameBefore,
+        lastName,
         charClass,
         origin,
         subclass,
@@ -274,9 +321,9 @@ function rollCharacter(options = {}) {
         backgroundName,
         backgroundItem,
         silver,
-        weapon: rollOnTable('WEAPONS'),
-        clothing: rollOnTable(gearTable('clothing', 'CLOTHING')),
-        hat: rollOnTable('HATS'),
+        weapon: rollOnTable('WEAPONS', gearDie('weapon', 'WEAPONS')),
+        clothing: rollOnTable(gearTable('clothing', 'CLOTHING'), gearDie('clothing', 'CLOTHING')),
+        hat: rollOnTable('HATS', gearDie('hat', 'HATS')),
         container: rollOnTable('CONTAINERS'),
         cheapGear: rollOnTable('CHEAP_GEAR'),
         fancyGear: rollOnTable(gearTable('fancyGear', 'FANCY_GEAR')),
@@ -294,9 +341,50 @@ function classesFromBooks(books) {
     return books ? CLASSES.filter(c => books.includes(c.book)) : CLASSES;
 }
 
-// "d8" -> 8
-function dieSize(die) {
-    return parseInt(die.substring(1));
+// A feature as shown on the sheet: {label, text, abilityBonus, silver}.
+// Plain strings are shown as they are. An object entry is "Name, text [+1 Ability]. Note",
+// with any {d10+presence} / {TABLE} rolls in its text filled in.
+function describeFeature(label, entry, abilities) {
+    if (typeof entry !== 'object' || entry === null || entry.text === undefined) {
+        return {label, text: entry, abilityBonus: {}, silver: 0};
+    }
+    const bonus = entry.abilityBonus || {};
+    const bonusText = Object.entries(bonus)
+        .map(([k, v]) => `${formatModifier(v)} ${k.charAt(0).toUpperCase()}${k.slice(1)}`).join(', ');
+    let text = `${entry.name}, ${fillRolls(entry.text, abilities)}`;
+    if (bonusText) text += ` [${bonusText}]`;
+    if (entry.note) text += `. ${entry.note}`;
+    return {label, text, abilityBonus: bonus, silver: entry.silver || 0};
+}
+
+// Fills in the rolls written in braces in a feature's text:
+//   {d4}             -> a d4 roll
+//   {d10+presence}   -> d10 + that ability (minimum 1)
+//   {HATS}           -> a roll on that table
+function fillRolls(text, abilities) {
+    return text.replace(/\{([^}]+)\}/g, (whole, inside) => {
+        const dice = /^d(\d+)(?:\+([a-z]+))?$/.exec(inside);
+        if (dice) {
+            const ability = dice[2];
+            if (ability && !ABILITY_KEYS.includes(ability)) throw new Error(`Unknown ability in ${whole}`);
+            const total = roll(parseInt(dice[1])) + (ability ? abilities[ability] : 0);
+            return String(ability ? Math.max(1, total) : total);
+        }
+        const result = rollOnTable(inside);
+        return typeof result === 'object' && result !== null ? (result.name || JSON.stringify(result)) : result;
+    });
+}
+
+// Tables named in braces in a table's entries, e.g. {HATS} in the Barnacle packs
+function tablesInText(key) {
+    return (DICE_TABLES[key]?.entries || []).flatMap(entry =>
+        [...((entry && entry.text) || '').matchAll(/\{([A-Z_]+)\}/g)].map(m => m[1]));
+}
+
+// HP and Devil's Luck dice: "d8" or "d2+1". House rules raise the die roll; the +N is added after.
+function rollClassDie(die, useHouseRules) {
+    const {sides, plus} = parseDieExpression(die);
+    return rollHighSided(sides, useHouseRules) + plus;
 }
 
 // The character currently shown on the sheet (the drop-downs change its bonusAbilities)
@@ -399,7 +487,7 @@ function renderCharacter(character) {
     }
 }
 
-// Books ticked in the class filter (Core, Down Among the Dead, Custom).
+// Books ticked in the class filter (Core, Down Among the Dead, Cabin Fever, Custom).
 // null (all classes) if the page has no class filter.
 function selectedBooks() {
     const boxes = [...document.querySelectorAll('.book-checkbox')];
@@ -418,12 +506,16 @@ function generateCharacter() {
 
 // ==================== HELPER FUNCTIONS ====================
 
+// Ability score -> modifier, from the Pirate Borg ability table:
+// 1-4: -3, 5-6: -2, 7-8: -1, 9-12: 0, 13-14: +1, 15-16: +2, 17-20: +3
 function calculateModifier(abilityScore) {
-    // Standard D&D style: (score - 10) / 2, rounded down
-    // Range: 3d6 = 3-18, modifiers = -3 to +4 naturally
-    // Capped at -3 to +6 for game balance
-    let modifier = Math.floor((abilityScore - 10) / 2);
-    return Math.max(-3, Math.min(6, modifier));
+    if (abilityScore <= 4) return -3;
+    if (abilityScore <= 6) return -2;
+    if (abilityScore <= 8) return -1;
+    if (abilityScore <= 12) return 0;
+    if (abilityScore <= 14) return 1;
+    if (abilityScore <= 16) return 2;
+    return 3;
 }
 
 function rollSilver(diceNotation) {

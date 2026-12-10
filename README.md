@@ -8,8 +8,9 @@ A web-based character generator for the PIRATE BORG tabletop roleplaying game, c
 - **Print-Friendly Layout**: Clean, single-page character sheets optimized for printing
 - **Dark Aesthetic**: Grimy pirate theme with blood red and gold accents
 - **Authentic Game Mechanics**: Uses 3d6 for ability scores (optional 4d6 drop lowest)
-- **Ten Pirate Classes**: Brute, Rapscallion, Buccaneer, Swashbuckler, Zealot, Sorcerer, plus The Antiquarian, Deep One and Unlocked Soul from *Down Among the Dead*, and the homebrew Time Traveler
-- **Class Filter**: tick Core, Down Among the Dead and/or Custom to choose which classes can be rolled
+- **Thirteen Pirate Classes**: Brute, Rapscallion, Buccaneer, Swashbuckler, Zealot, Sorcerer, plus The Antiquarian, Deep One and Unlocked Soul from *Down Among the Dead*, Angler, Ash Dealer and The Barnacle from *Cabin Fever*, and the homebrew Time Traveler
+- **Class Filter**: tick Core, Down Among the Dead, Cabin Fever and/or Custom to choose which classes can be rolled
+- **Nicknames**: gendered titles follow the character (Sir/Madam, Mr./Mrs./Ms., King/Queen, The Groom/Bride); titles and describing words go first (Old Anne Baker, Queen Eleanor Lopez), other nicknames go in quotes (Silas "Devil" Martin)
 - **Data in JSON**: every table lives in `data/*.json`, so classes and tables can be edited without touching code
 - **20 Arcane Rituals**: From "Call of the Sea" to "Weathercraft"
 - **Character Depth**: Backgrounds, distinctive flaws, physical trademarks, and more
@@ -31,7 +32,7 @@ A web-based character generator for the PIRATE BORG tabletop roleplaying game, c
 - **TOUGHNESS**: Endurance, resilience, and hit points
 - **SPIRIT**: Magical power and ritual casting
 
-All abilities rolled using 3d6, subtract 10, divide by 2 (rounded down).
+All abilities are rolled with 3d6 (or 4d6 drop lowest with Landlubber Abilities) and turned into modifiers with the Pirate Borg table: 1-4: -3, 5-6: -2, 7-8: -1, 9-12: 0, 13-14: +1, 15-16: +2, 17-20: +3.
 
 ### Character Stats
 - **Hit Points**: Based on class hit die + Toughness modifier (minimum 1)
@@ -122,6 +123,31 @@ An eldritch occultist, frail and enigmatic.
 
 All Time Traveler numbers and items are first drafts in `data/time_traveler.json`.
 
+### Angler (d8 HP) - *Cabin Fever*
+- **Ability Modifiers**: Presence +1, Toughness +1, Spirit -2; d2 Devil's Luck
+- **Class Feature (d6)**: Raw Fish Eater, Hooker, It Was This Big!, Advanced Fishing Techniques, Tight Packer, Cold Storage
+
+### Ash Dealer (d8 HP) - *Cabin Fever*
+- **Ability Modifiers**: Presence +2, Strength -1, Toughness -1; d4 Devil's Luck
+- **Starting gear dice**: weapon d10, clothing d8, hat d10+1
+- **Class Feature (d6)**: Crime Pays, High Tolerance, Bone Collector, Haunted, Trip Ender, Ride the Lightning
+
+### The Barnacle (d8 HP) - *Cabin Fever*
+- **Ability Modifiers**: Agility +2, Strength -2; d2+1 Devil's Luck
+- Items from packs do not count against your capacity
+- **Pack (d6)**: one pack at character creation. Each pack adds +1 to an ability and its rolls are made for you:
+
+| d6 | Pack | Bonus |
+|---|---|---|
+| 1 | Flintlock pistol and 20 rounds of shot | +1 Presence |
+| 2 | 20 silver (added to your silver), a hat (d12), shovel, medical kit | +1 Presence |
+| 3 | Twenty dried food, two tobacco, D10 + Presence throwing knives | +1 Agility |
+| 4 | D6 + Presence improvised grenades | +1 Agility |
+| 5 | Ritual dagger (d4) and a stolen ancient relic (d20) | +1 Spirit |
+| 6 | D4 ASH; add Spirit (minimum +1) when rolling for ASH effects | +1 Spirit |
+
+Pack 2's hat is extra: the normal hat is still rolled, so a Barnacle with Pack 2 can have two hats (or, on two "None" rolls, none). D10/D6 + Presence is at least 1.
+
 ## Arcane Rituals
 
 20 rituals with nautical and eldritch themes:
@@ -171,7 +197,26 @@ All Time Traveler numbers and items are first drafts in `data/time_traveler.json
 
 ## Release Notes
 
-### v0.9.0 - "Unstuck in Time" (Current)
+### v0.10.0 - "Cabin Fever" (Current)
+**Date**: December 9, 2026
+
+#### New Classes from *Cabin Fever*
+*Cabin Fever* is a community guidebook for Pirate Borg, free as a PDF and for sale from Limithron.
+- 🎣 **Angler**: d6 class features (Raw Fish Eater ... Cold Storage)
+- 🚬 **Ash Dealer**: smaller starting gear dice (weapon d10, clothing d8, hat d10+1)
+- 🐚 **The Barnacle**: d2+1 Devil's Luck and a d6 pack: each pack adds +1 to an ability and rolls its own contents (hat, throwing knives, grenades, relic, ASH); Pack 2 adds 20 silver
+- 📚 Class filter has a **Cabin Fever** checkbox
+
+#### Changes
+- 🎲 **Ability modifiers now use the Pirate Borg table** (1-4: -3, 5-6: -2, 7-8: -1, 9-12: 0, 13-14: +1, 15-16: +2, 17-20: +3) instead of the D&D formula, which gave +4 on an 18 and made extreme modifiers about twice as common
+- 🏷️ **Nicknames**: gendered titles follow the character (Sir/Madam, Mr./Mrs./Ms., King/Queen, The Groom/Bride); titles and describing words go before the name (Old Anne Baker), other nicknames in quotes (Silas "Devil" Martin)
+- New class fields: `gear` (smaller dice on the weapon, clothing and hat tables), dice like `d2+1` for HP and Devil's Luck, and feature entries with their own ability bonus, silver and rolls in their text
+
+#### Testing
+- 190 checks, all passing: the book modifier table for every score, nickname gender and placement, class gear dice, Barnacle packs, and 99 chi-square tests of every die, table and class roll against its exact odds
+- 50,000 characters with all books ticked: every class came up 7.5-7.8% of the time (7.69% expected), and all 22 probability checks matched their exact odds
+
+### v0.9.0 - "Unstuck in Time"
 **Date**: December 8, 2026
 
 #### Data Split Into JSON
@@ -413,7 +458,7 @@ Items include personal treasures, mysterious artifacts, and grim mementos:
 
 - 🎲 **Modifier Application Order**:
   1. Roll 3d6 for each ability
-  2. Calculate base modifier: (score - 10) / 2 rounded down
+  2. Look up the modifier on the Pirate Borg table: 1-4: -3, 5-6: -2, 7-8: -1, 9-12: 0, 13-14: +1, 15-16: +2, 17-20: +3
   3. Apply class modifiers (add/subtract)
   4. Cap final result at -3 to +6
   5. Apply toughness to HP calculation (minimum HP always 1)
@@ -708,11 +753,9 @@ rollAbility()          // 3d6 take middle value (Mork Borg method)
 ```
 
 ### Ability Score Calculation
-1. Roll 3d6
-2. Sort the three dice
-3. Take the middle value (discard highest and lowest)
-4. Calculate modifier: `(score - 10) / 2` rounded down
-5. Format as +N or -N for display
+1. Roll 3d6 and add them up (or 4d6 and drop the lowest with Landlubber Abilities)
+2. Look up the modifier on the Pirate Borg table: 1-4: -3, 5-6: -2, 7-8: -1, 9-12: 0, 13-14: +1, 15-16: +2, 17-20: +3
+3. Format as +N or -N for display
 
 ### HP Calculation
 ```javascript

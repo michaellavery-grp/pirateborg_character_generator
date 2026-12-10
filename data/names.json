@@ -1,5 +1,5 @@
 {
-  "_about": "Names: 2d6 read left to right (11-66). first names by gender, then a nickname and a surname.",
+  "_about": "Names: 2d6 read left to right (11-66). first names by gender, then a nickname and a surname. A nickname is {roll, name} or, if it depends on gender, {roll, male, female} (a list means pick one at random). before: true puts it in front of the name (Old Esteban Perez); otherwise it goes in quotes in the middle (Esteban \"Shark\" Perez).",
   "first": [
     {
       "roll": "11",
@@ -185,7 +185,9 @@
   "middle": [
     {
       "roll": "11",
-      "name": "Sir/Madam"
+      "male": "Sir",
+      "female": "Madam",
+      "before": true
     },
     {
       "roll": "12",
@@ -201,19 +203,23 @@
     },
     {
       "roll": "15",
-      "name": "Red"
+      "name": "Red",
+      "before": true
     },
     {
       "roll": "16",
-      "name": "One-Eye"
+      "name": "One-Eye",
+      "before": true
     },
     {
       "roll": "21",
-      "name": "Crimson"
+      "name": "Crimson",
+      "before": true
     },
     {
       "roll": "22",
-      "name": "Blue"
+      "name": "Blue",
+      "before": true
     },
     {
       "roll": "23",
@@ -229,7 +235,8 @@
     },
     {
       "roll": "26",
-      "name": "Old"
+      "name": "Old",
+      "before": true
     },
     {
       "roll": "31",
@@ -237,7 +244,12 @@
     },
     {
       "roll": "32",
-      "name": "Mr./Mrs/Ms."
+      "male": "Mr.",
+      "female": [
+        "Mrs.",
+        "Ms."
+      ],
+      "before": true
     },
     {
       "roll": "33",
@@ -245,11 +257,14 @@
     },
     {
       "roll": "34",
-      "name": "King/Queen"
+      "male": "King",
+      "female": "Queen",
+      "before": true
     },
     {
       "roll": "35",
-      "name": "Bow-legged"
+      "name": "Bow-legged",
+      "before": true
     },
     {
       "roll": "36",
@@ -269,7 +284,8 @@
     },
     {
       "roll": "44",
-      "name": "Scurvy"
+      "name": "Scurvy",
+      "before": true
     },
     {
       "roll": "45",
@@ -285,15 +301,18 @@
     },
     {
       "roll": "52",
-      "name": "The Bride/Groom"
+      "male": "The Groom",
+      "female": "The Bride"
     },
     {
       "roll": "53",
-      "name": "Black"
+      "name": "Black",
+      "before": true
     },
     {
       "roll": "54",
-      "name": "White"
+      "name": "White",
+      "before": true
     },
     {
       "roll": "55",
@@ -317,11 +336,13 @@
     },
     {
       "roll": "64",
-      "name": "Dark"
+      "name": "Dark",
+      "before": true
     },
     {
       "roll": "65",
-      "name": "Green"
+      "name": "Green",
+      "before": true
     },
     {
       "roll": "66",

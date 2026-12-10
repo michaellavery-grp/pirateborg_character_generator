@@ -107,8 +107,14 @@
         function expectedAbilities(c) {
             const mods = c.origin ? c.origin.modifiers : c.charClass.modifiers;
             const out = {};
+            // Feature ability bonuses (Barnacle packs) are read from the data, not from the character
+            const packBonus = k => c.features.reduce((sum, f) => {
+                const table = DICE_TABLES[c.charClass.feature ? c.charClass.feature.table : ''];
+                const entry = table && table.entries.find(e => e && e.name && f.text.startsWith(e.name + ','));
+                return sum + ((entry && entry.abilityBonus && entry.abilityBonus[k]) || 0);
+            }, 0);
             ABILITY_KEYS.forEach(k => {
-                let v = Math.max(-3, Math.min(6, c.rolledAbilities[k] + mods[k]));
+                let v = Math.max(-3, Math.min(6, c.rolledAbilities[k] + mods[k] + packBonus(k)));
                 if (c.bonusAbilities.includes(k)) v = Math.max(-3, Math.min(6, v + 1));
                 out[k] = v;
             });
@@ -177,6 +183,44 @@
             check(missing.length === 0,
                 `${name}: all 36 results (11-66) present`,
                 `${name}: no entry for ${missing.join(', ')}`);
+        });
+
+        // Nicknames: gendered ones follow the character's gender; `before` ones go in front of the name
+        {
+            const genderedNick = NAMES.middle.filter(n => n.name === undefined);
+            check(genderedNick.every(n => n.male && n.female),
+                `Gendered nicknames have both forms (${genderedNick.map(n => [n.male, n.female].flat().join('/')).join(', ')})`,
+                'A gendered nickname is missing its male or female form');
+            const femaleOnly = new Set(genderedNick.flatMap(n => [n.female].flat()));
+            const maleOnly = new Set(genderedNick.flatMap(n => [n.male].flat()));
+            let wrongGender = 0, wrongPlace = 0, seenBefore = 0;
+            for (let i = 0; i < 5000; i++) {
+                const c = rollCharacter();
+                if ((c.gender === 'male' && femaleOnly.has(c.nickname)) || (c.gender === 'female' && maleOnly.has(c.nickname))) wrongGender++;
+                const entry = NAMES.middle.find(n => [n.name, n.male, n.female].flat().includes(c.nickname));
+                const expected = entry.before ? `${c.nickname} ${c.firstName} ${c.lastName}` : `${c.firstName} "${c.nickname}" ${c.lastName}`;
+                if (c.name !== expected || c.nicknameBefore !== !!entry.before) wrongPlace++;
+                if (entry.before) seenBefore++;
+            }
+            check(wrongGender === 0, 'Gendered nicknames match the character (Sir/Madam, Mr./Mrs./Ms., King/Queen, The Groom/Bride)', `${wrongGender} characters had a nickname for the other gender`);
+            check(wrongPlace === 0 && seenBefore > 0, `Nicknames marked "before" come first (${seenBefore} of 5000, e.g. Old Esteban Perez); the rest are quoted in the middle`, `${wrongPlace} names put the nickname in the wrong place`);
+            html += `<p><span class="label">Nicknames before the name:</span> ${NAMES.middle.filter(n => n.before).map(n => n.name || [n.male, n.female].flat().join('/')).join(', ')}</p>`;
+        }
+
+        // Class gear dice (e.g. Ash Dealer weapon d10, clothing d8, hat d10+1) stay on their tables
+        CLASSES.filter(c => c.gear).forEach(c => {
+            const slots = {weapon: 'WEAPONS', clothing: 'CLOTHING', hat: 'HATS'};
+            Object.entries(c.gear).forEach(([slot, die]) => {
+                const table = DICE_TABLES[slots[slot]];
+                let ok = !!table;
+                let range = '';
+                try {
+                    const {sides, plus} = parseDieExpression(die);
+                    ok = ok && 1 + plus >= 1 && sides + plus <= table.die;
+                    range = `${1 + plus}-${sides + plus} of d${table && table.die}`;
+                } catch (e) { ok = false; range = e.message; }
+                check(ok, `${c.name} ${slot} ${die} stays on ${slots[slot]} (${range})`, `${c.name} ${slot} ${die} is not a valid roll on ${slots[slot] || 'an unknown table'} (${range})`);
+            });
         });
 
         // Sub-rolls inside entries (e.g. Unfortunate Incident 16) need one result per face
@@ -299,8 +343,8 @@
                 minHP: Infinity, maxHP: -Infinity, hpBelowOne: 0, outOfRange: 0, wrongMods: 0,
                 undefinedFields: {}, ritualWrong: 0, luckOutOfRange: 0, hpRollOutOfRange: 0
             };
-            const hpDie = parseInt(charClass.hp.substring(1));
-            const luckDie = parseInt(charClass.devilsLuck.substring(1));
+            const hpDie = parseDieExpression(charClass.hp);
+            const luckDie = parseDieExpression(charClass.devilsLuck);
             const shouldHaveRitual = !!charClass.rituals;
             let shown = 0;
 
@@ -325,8 +369,8 @@
                 if (hp !== Math.max(1, c.hpRoll + c.extraHpRoll + final.toughness)) r.hpBelowOne++;
                 if (ABILITY_KEYS.some(k => final[k] < -3 || final[k] > 6)) r.outOfRange++;
                 if (ABILITY_KEYS.some(k => final[k] !== expected[k])) r.wrongMods++;
-                if (c.hpRoll < 1 || c.hpRoll > hpDie) r.hpRollOutOfRange++;
-                if (c.devilsLuck < 1 || c.devilsLuck > luckDie) r.luckOutOfRange++;
+                if (c.hpRoll < 1 + hpDie.plus || c.hpRoll > hpDie.sides + hpDie.plus) r.hpRollOutOfRange++;
+                if (c.devilsLuck < 1 + luckDie.plus || c.devilsLuck > luckDie.sides + luckDie.plus) r.luckOutOfRange++;
                 if ((c.ritual !== null) !== shouldHaveRitual) r.ritualWrong++;
                 r.minHP = Math.min(r.minHP, hp);
                 r.maxHP = Math.max(r.maxHP, hp);
@@ -363,8 +407,8 @@
             check(r.wrongMods === 0, 'Class modifiers (and bonuses) applied correctly', `${charClass.name}: ${r.wrongMods} characters with wrong ability modifiers`);
             check(r.outOfRange === 0, 'All abilities capped at -3 to +6', `${charClass.name}: ${r.outOfRange} characters with abilities outside -3 to +6`);
             check(r.hpBelowOne === 0, 'HP = HP roll + Toughness, minimum 1', `${charClass.name}: ${r.hpBelowOne} characters with wrong HP`);
-            check(r.hpRollOutOfRange === 0, `HP roll within 1-${hpDie}`, `${charClass.name}: HP roll outside 1-${hpDie} (${r.hpRollOutOfRange}×)`);
-            check(r.luckOutOfRange === 0, `Devil's Luck within 1-${luckDie}`, `${charClass.name}: Devil's Luck outside 1-${luckDie} (${r.luckOutOfRange}×)`);
+            check(r.hpRollOutOfRange === 0, `HP roll within ${1 + hpDie.plus}-${hpDie.sides + hpDie.plus} (${charClass.hp})`, `${charClass.name}: HP roll outside ${1 + hpDie.plus}-${hpDie.sides + hpDie.plus} (${r.hpRollOutOfRange}×)`);
+            check(r.luckOutOfRange === 0, `Devil's Luck within ${1 + luckDie.plus}-${luckDie.sides + luckDie.plus} (${charClass.devilsLuck})`, `${charClass.name}: Devil's Luck outside ${1 + luckDie.plus}-${luckDie.sides + luckDie.plus} (${r.luckOutOfRange}×)`);
             check(r.ritualWrong === 0, shouldHaveRitual ? 'Ritual always given' : 'No ritual given', `${charClass.name}: ritual wrong ${r.ritualWrong}×`);
             html += `</div></div>`;
             classResults.push(r);
@@ -586,22 +630,82 @@
         }
         html += `</div></div>`;
 
-        // ==================== 3c. CLASS FILTER (BOOKS) ====================
+        // ==================== 3b2. THE BARNACLE: PACKS ====================
         html += `<div class="class-section">`;
-        html += `<h2>📚 Class Filter: Core / Down Among the Dead / Custom</h2>`;
+        html += `<h2>🎒 The Barnacle: Packs (Cabin Fever)</h2>`;
         html += `<div class="stats-box">`;
         {
-            const BOOKS = ['Core', 'Down Among the Dead', 'Custom'];
+            const packs = DICE_TABLES.BARNACLE_FEATURES.entries;
+            const relics = DICE_TABLES.RELICS.entries;
+            const hats = DICE_TABLES.HATS.entries;
+            const seen = {};
+            let wrongCount = 0, unfilled = 0, wrongBonus = 0, wrongSilver = 0, badRoll = 0, badNote = 0;
+            const examples = {};
+            for (let i = 0; i < 6000; i++) {
+                const c = rollCharacter({forceClass: 'The Barnacle'});
+                if (c.features.length !== 1) { wrongCount++; continue; }
+                const text = c.features[0].text;
+                const pack = packs.find(p => text.startsWith(p.name + ','));
+                if (!pack) { wrongCount++; continue; }
+                seen[pack.name] = (seen[pack.name] || 0) + 1;
+                if (!examples[pack.name]) examples[pack.name] = text;
+                if (/[{}]/.test(text) || text.includes('undefined') || text.includes('[object')) unfilled++;
+
+                // Pack bonus shows on the sheet and is added on top of the class modifiers
+                const [[key, plus]] = Object.entries(pack.abilityBonus);
+                const label = `[+${plus} ${key.charAt(0).toUpperCase()}${key.slice(1)}]`;
+                const expectedBase = Math.max(-3, Math.min(6, c.rolledAbilities[key] + c.charClass.modifiers[key] + plus));
+                if (!text.includes(label) || c.baseAbilities[key] !== expectedBase) wrongBonus++;
+
+                // Pack 2's 20 silver is added to the background's silver
+                const bg = c.background.silver.match(/(\d+)d(\d+)\s*x\s*(\d+)/).map(Number);
+                const extra = pack.silver || 0;
+                if (c.silver < bg[1] * bg[3] + extra || c.silver > bg[1] * bg[2] * bg[3] + extra || c.silver % bg[3] !== extra % bg[3]) wrongSilver++;
+
+                // Rolls inside the text land in range
+                const pre = c.baseAbilities.presence;
+                if (pack.name === 'Pack 2' && !hats.some(h => text.includes(`a hat: ${h},`))) badRoll++;
+                if (pack.name === 'Pack 3') {
+                    const n = +text.match(/two tobacco, and (-?\d+) throwing knives/)[1];
+                    if (n !== Math.max(1, n) || n < Math.max(1, 1 + pre) || n > Math.max(1, 10 + pre)) badRoll++;
+                }
+                if (pack.name === 'Pack 4') {
+                    const n = +text.match(/^Pack 4, (-?\d+) improvised grenades/)[1];
+                    if (n < Math.max(1, 1 + pre) || n > Math.max(1, 6 + pre)) badRoll++;
+                }
+                if (pack.name === 'Pack 5' && !relics.some(r => text.includes(`you don't understand: ${r} [`))) badRoll++;
+                if (pack.name === 'Pack 6') {
+                    const n = +text.match(/^Pack 6, (\d+) ASH/)[1];
+                    if (n < 1 || n > 4) badRoll++;
+                }
+                if (pack.note && !text.endsWith(`. ${pack.note}`)) badNote++;
+            }
+            packs.forEach(p => { html += `<p><span class="label">${p.name} (${seen[p.name] || 0}×):</span> ${examples[p.name] || '<span class="warning">never rolled</span>'}</p>`; });
+            check(wrongCount === 0 && packs.every(p => seen[p.name]), 'Every Barnacle gets exactly one pack, and all six packs come up', `${wrongCount} Barnacles had no pack or more than one; seen: ${Object.keys(seen).join(', ')}`);
+            check(unfilled === 0, 'Pack rolls are all filled in (no {…} left in the text)', `${unfilled} packs had rolls left unfilled`);
+            check(wrongBonus === 0, "Each pack's +1 shows on the sheet and is added to that ability (capped at +6)", `${wrongBonus} packs had a missing or wrong ability bonus`);
+            check(wrongSilver === 0, "Pack 2's 20 silver is added to starting silver (and nobody else's silver changes)", `${wrongSilver} Barnacles had the wrong silver`);
+            check(badRoll === 0, 'Pack rolls are in range: hat from the d12 table, D10/D6 + Presence (minimum 1), relic from the d20 table, D4 ASH', `${badRoll} pack rolls were out of range`);
+            check(badNote === 0, 'Pack 5 and Pack 6 notes are printed on the sheet', `${badNote} packs were missing their note`);
+        }
+        html += `</div></div>`;
+
+        // ==================== 3c. CLASS FILTER (BOOKS) ====================
+        html += `<div class="class-section">`;
+        html += `<h2>📚 Class Filter: Core / Down Among the Dead / Cabin Fever / Custom</h2>`;
+        html += `<div class="stats-box">`;
+        {
+            const BOOKS = ['Core', 'Down Among the Dead', 'Cabin Fever', 'Custom'];
             const noBook = CLASSES.filter(c => !BOOKS.includes(c.book)).map(c => c.name);
-            check(noBook.length === 0, 'Every class belongs to Core, Down Among the Dead or Custom', `Classes with no known book: ${noBook.join(', ')}`);
+            check(noBook.length === 0, 'Every class belongs to Core, Down Among the Dead, Cabin Fever or Custom', `Classes with no known book: ${noBook.join(', ')}`);
             BOOKS.forEach(b => {
                 html += `<p><span class="label">${b}:</span> ${classesFromBooks([b]).map(c => c.name).join(', ')}</p>`;
             });
 
-            // Every combination of ticked books (all 7 non-empty ones)
+            // Every combination of ticked books (all 2^n - 1 non-empty ones)
             html += `<table><tr><th>Books ticked</th><th>Classes rolled (600 characters)</th><th>Status</th></tr>`;
             let comboFails = 0;
-            for (let mask = 1; mask < 8; mask++) {
+            for (let mask = 1; mask < (1 << BOOKS.length); mask++) {
                 const books = BOOKS.filter((b, i) => mask & (1 << i));
                 const allowed = new Set(classesFromBooks(books).map(c => c.name));
                 const seen = new Set();
@@ -621,6 +725,67 @@
             let emptyThrows = false;
             try { rollCharacter({books: []}); } catch (e) { emptyThrows = true; }
             check(emptyThrows, 'Rolling with no books ticked is refused', 'Rolling with no books ticked did not raise an error');
+        }
+        html += `</div></div>`;
+
+        // ==================== 3d. ABILITY SCORE -> MODIFIER (BOOK TABLE) ====================
+        html += `<div class="class-section">`;
+        html += `<h2>🎲 Ability Modifiers: Pirate Borg Table</h2>`;
+        html += `<div class="stats-box">`;
+        {
+            // The book's table, written out here independently of calculateModifier()
+            const BOOK_TABLE = [[1, 4, -3], [5, 6, -2], [7, 8, -1], [9, 12, 0], [13, 14, 1], [15, 16, 2], [17, 20, 3]];
+            const bookModifier = s => BOOK_TABLE.find(([lo, hi]) => s >= lo && s <= hi)[2];
+            html += `<p><span class="label">Book table:</span> ${BOOK_TABLE.map(([lo, hi, m]) => `${lo}-${hi}: ${formatModifier(m)}`).join(', ')}</p>`;
+
+            const wrong = [];
+            for (let s = 1; s <= 20; s++) {
+                if (calculateModifier(s) !== bookModifier(s)) wrong.push(`${s} gave ${formatModifier(calculateModifier(s))}, book says ${formatModifier(bookModifier(s))}`);
+            }
+            check(wrong.length === 0, 'calculateModifier() matches the book table for every score 1-20', `calculateModifier() differs from the book: ${wrong.join('; ')}`);
+
+            // Exact chance of each modifier, by going through every combination of dice
+            function exactModifierOdds(diceCount, dropLowest) {
+                const odds = {};
+                const total = 6 ** diceCount;
+                for (let i = 0; i < total; i++) {
+                    const dice = [];
+                    for (let j = 0, x = i; j < diceCount; j++, x = Math.floor(x / 6)) dice.push(x % 6 + 1);
+                    dice.sort((a, b) => a - b);
+                    const score = (dropLowest ? dice.slice(1) : dice).reduce((a, b) => a + b, 0);
+                    const m = bookModifier(score);
+                    odds[m] = (odds[m] || 0) + 1 / total;
+                }
+                return odds;
+            }
+
+            // Rolled modifiers stay within -3..+3 and come up as often as the book's odds say
+            const N = 50000;
+            [['3d6', false, exactModifierOdds(3, false)], ['4d6 drop lowest (Landlubber)', true, exactModifierOdds(4, true)]].forEach(([label, landlubber, odds]) => {
+                const counts = {};
+                let outOfRange = 0;
+                for (let i = 0; i < N / 5; i++) {
+                    const c = rollCharacter({forceClass: 'Brute', useLandlubber: landlubber});
+                    ABILITY_KEYS.forEach(k => {
+                        const m = c.rolledAbilities[k];
+                        if (m < -3 || m > 3) outOfRange++;
+                        counts[m] = (counts[m] || 0) + 1;
+                    });
+                }
+                check(outOfRange === 0, `${label}: every rolled modifier is between -3 and +3`, `${label}: ${outOfRange} rolled modifiers outside -3..+3`);
+
+                html += `<table><tr><th>${label} modifier</th><th>Rolled (${N.toLocaleString()} abilities)</th><th>Book odds</th><th>Status</th></tr>`;
+                let off = 0;
+                for (let m = -3; m <= 3; m++) {
+                    const seen = 100 * (counts[m] || 0) / N;
+                    const want = 100 * (odds[m] || 0);
+                    const ok = Math.abs(seen - want) <= 1.0;   // about 4.5 standard deviations at 50,000 rolls
+                    if (!ok) off++;
+                    html += `<tr><td>${formatModifier(m)}</td><td>${seen.toFixed(1)}%</td><td>${want.toFixed(1)}%</td><td>${ok ? '<span class="success">✓</span>' : '<span class="warning">✗</span>'}</td></tr>`;
+                }
+                html += `</table>`;
+                check(off === 0, `${label}: modifiers come up as often as the book's odds (within 1 percentage point)`, `${label}: ${off} modifiers are more than 1 percentage point off the book's odds`);
+            });
         }
         html += `</div></div>`;
 
@@ -712,6 +877,169 @@
             html += `<tr><td>${i * 10 + 1}-${i * 10 + 10}</td><td>${sum}</td><td>${'█'.repeat(Math.round(sum / (expectedPer * 10) * 50))}</td></tr>`;
         }
         html += `</table></div>`;
+
+        // ==================== 7. RANDOMNESS (CHI-SQUARE AGAINST EXACT ODDS) ====================
+        html += `<div class="class-section">`;
+        html += `<h2>🎰 Randomness: Every Roll Against Its Exact Odds</h2>`;
+        html += `<p>Each test rolls the real code many times and compares the counts with the exact odds (chi-square). A test fails only if the result would happen by chance less than once in 10,000 runs, so a fair page fails about once in every ~100 runs of this page; run it again before hunting for a bug. A broken roll fails every time.</p>`;
+        {
+            // Upper tail of the chi-square distribution (regularized incomplete gamma Q)
+            function lnGamma(x) {
+                const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+                let y = x, t = x + 5.5, s = 1.000000000190015;
+                t -= (x + 0.5) * Math.log(t);
+                c.forEach(ci => { s += ci / ++y; });
+                return -t + Math.log(2.5066282746310005 * s / x);
+            }
+            function chiSquareP(chi, df) {
+                if (df <= 0) return 1;
+                const a = df / 2, x = chi / 2;
+                if (x < a + 1) {
+                    let ap = a, sum = 1 / a, del = sum;
+                    for (let n = 0; n < 1000; n++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-14) break; }
+                    return 1 - sum * Math.exp(-x + a * Math.log(x) - lnGamma(a));
+                }
+                let b = x + 1 - a, c = 1e300, d = 1 / b, h = d;
+                for (let i = 1; i < 1000; i++) {
+                    const an = -i * (i - a); b += 2; d = 1 / (an * d + b); c = b + an / c;
+                    const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-14) break;
+                }
+                return Math.exp(-x + a * Math.log(x) - lnGamma(a)) * h;
+            }
+            const uniform = keys => Object.fromEntries(keys.map(k => [k, 1 / keys.length]));
+            const range = (lo, hi) => Array.from({length: hi - lo + 1}, (_, i) => lo + i);
+
+            const rows = [];
+            let worst = 1;
+            // sample() returns an outcome; exact is {outcome: chance}. Outcomes never in `exact` fail the test.
+            function fair(name, n, sample, exact) {
+                const counts = {};
+                for (let i = 0; i < n; i++) { const k = String(sample()); counts[k] = (counts[k] || 0) + 1; }
+                const strays = Object.keys(counts).filter(k => !(k in exact));
+                let chi = 0;
+                Object.entries(exact).forEach(([k, p]) => { const e = n * p; chi += ((counts[k] || 0) - e) ** 2 / e; });
+                const df = Object.keys(exact).length - 1;
+                const p = chiSquareP(chi, df);
+                worst = Math.min(worst, p);
+                const ok = strays.length === 0 && p >= 1e-4;
+                rows.push(`<tr><td>${name}</td><td>${n.toLocaleString()}</td><td>${df + 1}</td><td>${chi.toFixed(1)}</td><td>${p.toFixed(3)}</td><td>${ok ? '<span class="success">✓</span>' : `<span class="warning">✗${strays.length ? ' never-possible results: ' + strays.slice(0, 5).join(', ') : ''}</span>`}</td></tr>`);
+                return {ok, counts};
+            }
+            // Exact odds of the sum of some d6, optionally dropping the lowest die
+            function exactD6Sum(count, dropLowest) {
+                const odds = {}, total = 6 ** count;
+                for (let i = 0; i < total; i++) {
+                    const dice = [];
+                    for (let j = 0, x = i; j < count; j++, x = Math.floor(x / 6)) dice.push(x % 6 + 1);
+                    dice.sort((a, b) => a - b);
+                    const s = (dropLowest ? dice.slice(1) : dice).reduce((a, b) => a + b, 0);
+                    odds[s] = (odds[s] || 0) + 1 / total;
+                }
+                return odds;
+            }
+            // Exact odds of each entry of a table for a roll of 1..sides (+ plus): keyed by entry position
+            function tableOdds(entries, sides, plus = 0) {
+                const odds = {};
+                range(1, sides).forEach(r => { const i = entries.indexOf(entryForRoll(entries, r + plus)); odds[i] = (odds[i] || 0) + 1 / sides; });
+                return odds;
+            }
+
+            const failedTests = [];
+            const t = (label, ...args) => { if (!fair(label, ...args).ok) failedTests.push(label); };
+
+            // Dice
+            [2, 3, 4, 6, 8, 10, 12, 20, 100].forEach(d => t(`roll(d${d})`, Math.max(50000, d * 500), () => roll(d), uniform(range(1, d))));
+            const pairs = range(1, 6).flatMap(a => range(1, 6).map(b => `${a}${b}`));
+            t('2d6 read left to right (names, 11-66)', 72000, roll2d6LeftToRight, uniform(pairs));
+            t('3d6 ability score', 50000, rollAbility, exactD6Sum(3, false));
+            t('4d6 drop lowest ability score (Landlubber)', 50000, rollAbilityLandlubber, exactD6Sum(4, true));
+            [2, 4, 6, 8, 10, 12].forEach(d => {
+                const half = Math.ceil(d / 2);
+                t(`House rules d${d} (only ${d - half + 1}-${d}, evenly)`, 30000, () => rollHighSided(d, true), uniform(range(d - half + 1, d)));
+            });
+            // Every HP / Devil's Luck / extra HP die the classes use (e.g. d2+1), normal and house rules
+            const classDice = new Set(CLASSES.flatMap(c => [c.hp, c.devilsLuck]));
+            CLASSES.filter(c => c.origin).forEach(c => DICE_TABLES[c.origin].entries.forEach(o => { if (o.extraHp) classDice.add(o.extraHp); }));
+            [...classDice].sort().forEach(die => {
+                const {sides, plus} = parseDieExpression(die);
+                const low = sides - Math.ceil(sides / 2) + 1;
+                t(`Class die ${die}`, 30000, () => rollClassDie(die, false), uniform(range(1 + plus, sides + plus)));
+                t(`Class die ${die}, house rules`, 30000, () => rollClassDie(die, true), uniform(range(low + plus, sides + plus)));
+            });
+            t('Ability pick: 1 of 5 (Antiquarian)', 50000, () => pickDifferentAbilities(1)[0], uniform(ABILITY_KEYS));
+            const abilityPairs = ABILITY_KEYS.flatMap((a, i) => ABILITY_KEYS.slice(i + 1).map(b => [a, b].join('+')));
+            t('Ability pick: 2 different of 5 (Hybrid Deep One)', 50000, () => pickDifferentAbilities(2).sort((a, b) => ABILITY_KEYS.indexOf(a) - ABILITY_KEYS.indexOf(b)).join('+'), uniform(abilityPairs));
+
+            // Silver: every background's notation (e.g. 2d6 x 10s) against its exact odds
+            [...new Set(DICE_TABLES.BACKGROUNDS.entries.map(b => b.silver).filter(Boolean))].forEach(notation => {
+                const [, count, sides, mult] = notation.match(/(\d+)d(\d+)\s*x\s*(\d+)/).map(Number);
+                let odds = {0: 1};
+                for (let i = 0; i < count; i++) {
+                    const next = {};
+                    Object.entries(odds).forEach(([s, p]) => range(1, sides).forEach(f => { next[+s + f] = (next[+s + f] || 0) + p / sides; }));
+                    odds = next;
+                }
+                t(`Silver ${notation}`, 30000, () => rollSilver(notation), Object.fromEntries(Object.entries(odds).map(([s, p]) => [s * mult, p])));
+            });
+
+            // Every dice table: each entry comes up as often as the faces it covers
+            Object.entries(DICE_TABLES).forEach(([name, table]) => {
+                t(`Table ${name} (d${table.die})`, Math.max(20000, table.die * 200),
+                    () => table.entries.indexOf(entryForRoll(table.entries, roll(table.die))), tableOdds(table.entries, table.die));
+                table.entries.forEach((e, i) => {
+                    if (e && e.subRoll) {
+                        const odds = {};
+                        e.subRoll.results.forEach(r => { const k = JSON.stringify(r); odds[k] = (odds[k] || 0) + 1 / e.subRoll.die; });
+                        t(`Table ${name} entry ${i + 1} sub-roll (d${e.subRoll.die})`, 20000, () => JSON.stringify(resolveEntry(e)), odds);
+                    }
+                });
+            });
+
+            // Whole characters with every book ticked: class, gender, nickname position
+            const N = 60000;
+            const classNames = CLASSES.map(c => c.name);
+            const classCounts = {}, genders = {}, places = {};
+            for (let i = 0; i < N; i++) {
+                const c = rollCharacter({books: [...new Set(CLASSES.map(x => x.book))]});
+                classCounts[c.charClass.name] = (classCounts[c.charClass.name] || 0) + 1;
+                genders[c.gender] = (genders[c.gender] || 0) + 1;
+                places[c.nicknameBefore] = (places[c.nicknameBefore] || 0) + 1;
+            }
+            const replay = counts => { const list = Object.entries(counts).flatMap(([k, n]) => Array(n).fill(k)); let i = 0; return () => list[i++]; };
+            t(`Class, all books ticked (${classNames.length} classes)`, N, replay(classCounts), uniform(classNames));
+            t('Gender', N, replay(genders), uniform(['male', 'female']));
+            const beforeShare = NAMES.middle.filter(n => n.before).length / NAMES.middle.length;
+            t('Nickname before the name vs in quotes', N, replay(places), {true: beforeShare, false: 1 - beforeShare});
+
+            // Class gear dice: the smaller die only reaches its part of the table, evenly
+            CLASSES.filter(c => c.gear).forEach(c => {
+                const slots = {weapon: 'WEAPONS', clothing: 'CLOTHING', hat: 'HATS'};
+                const rolled = Object.fromEntries(Object.keys(c.gear).map(s => [s, []]));
+                for (let i = 0; i < 20000; i++) {
+                    const ch = rollCharacter({forceClass: c.name});
+                    Object.keys(c.gear).forEach(s => rolled[s].push(ch[s]));
+                }
+                Object.entries(c.gear).forEach(([slot, die]) => {
+                    const entries = DICE_TABLES[slots[slot]].entries;
+                    const {sides, plus} = parseDieExpression(die);
+                    let i = 0;
+                    t(`${c.name} ${slot} ${die} on ${slots[slot]}`, 20000, () => entries.indexOf(rolled[slot][i++]), tableOdds(entries, sides, plus));
+                });
+            });
+
+            // Class frequency table (all books ticked)
+            html += `<div class="stats-box"><table><tr><th>Class (all books ticked)</th><th>Book</th><th>Rolled</th><th>Share</th><th>Expected</th><th>Bar</th></tr>`;
+            CLASSES.forEach(c => {
+                const n = classCounts[c.name] || 0;
+                html += `<tr><td>${c.name}</td><td>${c.book}</td><td>${n.toLocaleString()}</td><td>${(100 * n / N).toFixed(2)}%</td><td>${(100 / CLASSES.length).toFixed(2)}%</td><td>${'█'.repeat(Math.round(n / N * CLASSES.length * 20))}</td></tr>`;
+            });
+            html += `</table>`;
+            check(failedTests.length === 0,
+                `All ${rows.length} randomness tests match their exact odds (lowest p = ${worst.toPrecision(2)})`,
+                `Randomness tests off their exact odds: ${failedTests.join(', ')}`);
+            html += `</div><table><tr><th>Roll</th><th>Samples</th><th>Outcomes</th><th>Chi-square</th><th>p</th><th>Status</th></tr>${rows.join('')}</table>`;
+        }
+        html += `</div>`;
 
         // ==================== SUMMARY ====================
         const totalChars = classResults.reduce((a, r) => a + r.n + r.crashCount, 0);

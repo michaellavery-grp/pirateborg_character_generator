@@ -1,20 +1,20 @@
 # PIRATE BORG Character Generator - Technical Documentation
 
-**Version**: v0.9.0 "Unstuck in Time"
-**Date**: December 8, 2026
+**Version**: v0.10.0 "Cabin Fever"
+**Date**: December 9, 2026
 **Development**: Michael Lavery & Claude Code (Anthropic)
 
 ---
 
-## Current Technical Details (v0.9.0)
+## Current Technical Details (v0.10.0)
 
 ### Running the site and the tests
 The pages load their tables from `data/*.json`, which browsers block on `file://` pages. Serve the folder:
 `python3 -m http.server` and open http://localhost:8000 (GitHub Pages serves it as-is).
-`test_abilities.html` loads the real `script.js` and data files and puts a pass/fail summary at the top (145 checks). `variance_analysis.html` is self-contained (3d6 vs 4d6-drop-lowest statistics).
+`test_abilities.html` loads the real `script.js` and data files and puts a pass/fail summary at the top (190 checks, including chi-square tests of every roll against its exact odds; a fair page fails one of those about once in ~100 runs). `variance_analysis.html` is self-contained (3d6 vs 4d6-drop-lowest statistics).
 
 ### Data files (`data/`)
-- `names.json`: `first` (`{roll, male, female}`), `middle`, `last` (`{roll, name}`); 2d6 read left to right, 11-66.
+- `names.json`: `first` (`{roll, male, female}`), `middle`, `last` (`{roll, name}`); 2d6 read left to right, 11-66. A nickname (`middle`) can be gendered (`{roll, male, female}`, a list = pick one: Mr. / Mrs. or Ms.) and `before: true` puts it in front (Old Esteban Perez, Queen Eleanor Lopez); otherwise it is quoted in the middle (Silas "Devil" Martin).
 - `classes.json`: `classes` list (see Class fields below).
 - `tables.json` (core), `class_tables.json` (class features, Deep One origins/subclasses), `time_traveler.json` (homebrew): each is `{TABLE_NAME: {die, entries}}`. `loadData()` merges them into `DICE_TABLES`; a table name in two files is an error. Keys starting with `_` (e.g. `_about`) are notes and are skipped.
 - Optional table fields: `source`, `homebrew`, `draft: true` (the test page lists drafts as a reminder).
@@ -24,16 +24,18 @@ The pages load their tables from `data/*.json`, which browsers block on `file://
 - `subRoll: {die, results}` rolls again (Unfortunate Incident 16; tattoo and wanted poster).
 - `rollOn: "TABLE"` rolls on another table (cheap gear -> PETS, fancy gear -> RELICS / INSTRUMENTS). A background's `item` can be `{rollOn: "INSTRUMENTS"}`.
 - Backgrounds: `genderedName: {male, female}` (cabin boy/girl), `silver` like `"2d6 x 10s"`.
+- Feature entries can be objects (The Barnacle packs): `{name, text, abilityBonus, silver, note}`. `abilityBonus` is added to the class modifiers, `silver` to starting silver, and rolls in braces in `text` are filled in by `fillRolls()` once abilities are known: `{d4}`, `{d10+presence}` (minimum 1), `{HATS}` (a roll on that table). Shown as "Name, text [+1 Presence]. Note" by `describeFeature()`.
 - `tableFaces()`, `entryForRoll()` and `resolveEntry()` handle these; roll with `rollOnTable('NAME')`.
 
 ### Class fields (`classes.json`)
-- `name`, `hp`, `devilsLuck` (dice like `"d8"`), `abilities` (sheet text), `modifiers` (all 5 abilities).
+- `name`, `hp`, `devilsLuck` (dice like `"d8"` or `"d2+1"`; house rules raise the die, then the +N is added), `abilities` (sheet text), `modifiers` (all 5 abilities).
 - `feature: {label, table}`: the class feature roll (label shown on the sheet).
 - `origin: "TABLE"`: rolled first; the entry's `modifiers` replace the class modifiers. Entries may have `abilityChoices`, `extraHp` (e.g. `"d4"`, high-sided under house rules) and `note`. (Deep One: `DEEP_ONE_ORIGINS`.)
 - `subclass: "TABLE"`: rolled for a subclass. Entries may have `note`, `grants: [{label, table}]` (extra feature rolls), and `replaces: {clothing, fancyGear}` (tables used instead of the normal ones). Deep One: Warrior grants a cultural weapon; Shaman grants a spellcasting focus and a pelagic sorcery spell. Time Traveler: each type replaces clothing and fancy gear.
 - `abilityChoices: N`: player picks N *different* abilities for +1 each (drop-downs `abilityBonusSelect1/2`; `chooseBonusAbility()` swaps picks).
-- `book`: `"Core"`, `"Down Among the Dead"` or `"Custom"`. The page's class filter checkboxes (`.book-checkbox`, values matching `book`) choose which books random classes come from.
+- `book`: `"Core"`, `"Down Among the Dead"`, `"Cabin Fever"` or `"Custom"`. The page's class filter checkboxes (`.book-checkbox`, values matching `book`) choose which books random classes come from.
 - `rituals: true`: gets an arcane ritual (Zealot, Sorcerer).
+- `gear: {weapon, clothing, hat}`: smaller dice on the starting gear tables, `"d10"` or `"d10+1"` (Ash Dealer). Tests check the roll stays on the table.
 
 ### Generator structure (`script.js`, no table data)
 - `loadData()` fetches the JSON files (sets `NAMES`, `CLASSES`, `DICE_TABLES`); the page calls it on load, then generates.
@@ -44,6 +46,7 @@ The pages load their tables from `data/*.json`, which browsers block on `file://
 - The `DOMContentLoaded` handler returns early if there is no `generateBtn`, so test pages can load `script.js`.
 
 ### Ability and HP calculation
+- `calculateModifier(score)` uses the Pirate Borg table: 1-4: -3, 5-6: -2, 7-8: -1, 9-12: 0, 13-14: +1, 15-16: +2, 17-20: +3 (tested against the book for every score 1-20).
 - `baseAbilities` = cap(-3..+6)(rolled modifier + class/origin modifiers).
 - `getFinalAbilities()` = base + 1 for each pick in `bonusAbilities`, capped again.
 - `getHitPoints()` = max(1, `hpRoll` + `extraHpRoll` + final Toughness).
@@ -57,6 +60,9 @@ The pages load their tables from `data/*.json`, which browsers block on `file://
 ---
 
 # Earlier Releases
+
+## Release v0.9.0 - "Unstuck in Time"
+Moved every table into `data/*.json`, added the Time Traveler and the Deep One Warrior/Shaman subclasses, and the class filter checkboxes. See the README release notes.
 
 ## Release v0.8.0 - "Down Among the Dead"
 Added The Antiquarian, Deep One (d8 origins) and Unlocked Soul; fixed the dice tables against the book (Backgrounds d100 crash, Unfortunate Incidents, Things of Importance); split the generator into `rollCharacter()` / `renderCharacter()`; the test page started testing the real `script.js`. See the README release notes.

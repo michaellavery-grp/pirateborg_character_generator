@@ -1,5 +1,5 @@
 {
-  "_about": "Classes. hp / devilsLuck are dice. feature = class feature table. origin = table whose roll replaces the ability modifiers. subclass = table rolled for a subclass. abilityChoices = number of different abilities the player picks for +1. rituals = gets an arcane ritual. book = Core, Down Among the Dead or Custom (the class filter checkboxes on the page).",
+  "_about": "Classes. hp / devilsLuck are dice. feature = class feature table. origin = table whose roll replaces the ability modifiers. subclass = table rolled for a subclass. abilityChoices = number of different abilities the player picks for +1. rituals = gets an arcane ritual. gear = smaller dice on the starting gear tables, e.g. {weapon: d10, clothing: d8, hat: d10+1}. book = Core, Down Among the Dead, Cabin Fever or Custom (the class filter checkboxes on the page).",
   "classes": [
     {
       "name": "Brute",
@@ -182,6 +182,70 @@
         "table": "TIME_TRAVELER_FEATURES"
       },
       "subclass": "TIME_TRAVELER_TYPES"
+    },
+    {
+      "name": "Angler",
+      "book": "Cabin Fever",
+      "hp": "d8",
+      "devilsLuck": "d2",
+      "abilities": "A humble fisherman turned rowdy pirate. Skilled with a net and spear.",
+      "modifiers": {
+        "strength": 0,
+        "agility": 0,
+        "presence": 1,
+        "toughness": 1,
+        "spirit": -2
+      },
+      "feature": {
+        "label": "Class Feature",
+        "table": "ANGLER_FEATURES"
+      }
+    },
+    {
+      "name": "Ash Dealer",
+      "book": "Cabin Fever",
+      "hp": "d8",
+      "devilsLuck": "d4",
+      "abilities": "(Class description to fill in.) Starts with weapon d10, clothing d8, hat d10+1.",
+      "modifiers": {
+        "strength": -1,
+        "agility": 0,
+        "presence": 2,
+        "toughness": -1,
+        "spirit": 0
+      },
+      "gear": {
+        "weapon": "d10",
+        "clothing": "d8",
+        "hat": "d10+1"
+      },
+      "feature": {
+        "label": "Class Feature",
+        "table": "ASH_DEALER_FEATURES"
+      }
+    },
+    {
+      "name": "The Barnacle",
+      "book": "Cabin Fever",
+      "hp": "d8",
+      "devilsLuck": "d2+1",
+      "abilities": "Items from packs do not count against your capacity.",
+      "modifiers": {
+        "strength": -2,
+        "agility": 2,
+        "presence": 0,
+        "toughness": 0,
+        "spirit": 0
+      },
+      "gear": {
+        "weapon": "d10",
+        "clothing": "d10",
+        "hat": "d12"
+      },
+      "feature": {
+        "label": "Class Feature",
+        "table": "BARNACLE_FEATURES"
+      }
     }
   ]
 }
